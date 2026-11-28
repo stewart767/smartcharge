@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Api\V1\AgentFinanceController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BatterySwapController;
+use App\Http\Controllers\Api\V1\ChargingController;
 use App\Http\Controllers\Api\V1\IoTController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
@@ -24,6 +26,20 @@ Route::prefix('v1')->group(function (): void {
     Route::prefix('agent')->middleware(['auth:sanctum', 'user.type:agent'])->group(function (): void {
         Route::get('/finance/summary', [AgentFinanceController::class, 'summary']);
         Route::post('/finance/withdrawals', [AgentFinanceController::class, 'requestWithdrawal']);
+    });
+
+    Route::prefix('charging')->middleware('auth:sanctum')->group(function (): void {
+        Route::post('/quote', [ChargingController::class, 'quote']);
+        Route::post('/initiate', [ChargingController::class, 'initiate']);
+        Route::get('/sessions/{session:uuid}', [ChargingController::class, 'show']);
+    });
+
+    Route::prefix('swaps')->middleware('auth:sanctum')->group(function (): void {
+        Route::post('/initiate', [BatterySwapController::class, 'initiate']);
+        Route::post('/{swap:uuid}/recharge/start', [BatterySwapController::class, 'startRecharge'])
+            ->middleware('user.type:agent');
+        Route::post('/recharges/{recharge:uuid}/complete', [BatterySwapController::class, 'completeRecharge'])
+            ->middleware('user.type:agent');
     });
 
     Route::prefix('payments')->middleware('auth:sanctum')->group(function (): void {
