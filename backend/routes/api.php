@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\V1\AgentFinanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\IoTController;
+use App\Http\Controllers\Api\V1\PaymentController;
+use App\Http\Controllers\Api\V1\PaymentWebhookController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -23,6 +25,14 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/finance/summary', [AgentFinanceController::class, 'summary']);
         Route::post('/finance/withdrawals', [AgentFinanceController::class, 'requestWithdrawal']);
     });
+
+    Route::prefix('payments')->middleware('auth:sanctum')->group(function (): void {
+        Route::post('/initiate', [PaymentController::class, 'initiate']);
+        Route::get('/{payment:uuid}/status', [PaymentController::class, 'status']);
+    });
+
+    Route::post('/webhooks/payments/{provider}', [PaymentWebhookController::class, 'handle'])
+        ->middleware('throttle:120,1');
 
     Route::prefix('iot')->middleware(['device.auth', 'throttle:120,1'])->group(function (): void {
         Route::post('/heartbeat', [IoTController::class, 'heartbeat']);
