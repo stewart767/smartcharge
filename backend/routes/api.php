@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\IoTController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v1')->group(function (): void {
@@ -15,5 +16,12 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/me', [AuthController::class, 'me']);
             Route::post('/logout', [AuthController::class, 'logout']);
         });
+    });
+
+    Route::prefix('iot')->middleware(['device.auth', 'throttle:120,1'])->group(function (): void {
+        Route::post('/heartbeat', [IoTController::class, 'heartbeat']);
+        Route::post('/telemetry', [IoTController::class, 'telemetry']);
+        Route::post('/commands/{command:uuid}/ack', [IoTController::class, 'acknowledgeCommand']);
+        Route::post('/events', [IoTController::class, 'recordEvent']);
     });
 });

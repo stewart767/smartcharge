@@ -39,7 +39,7 @@ const navItems = [
     { label: 'Overview', href: '/admin/dashboard', icon: LayoutDashboard, active: true },
     { label: 'Agents', href: '/admin/agents', icon: UserCheck, active: true },
     { label: 'Customers', href: '/admin/customers', icon: Users, active: true },
-    { label: 'Agent Boxes', href: '#', icon: Cpu, active: false },
+    { label: 'Agent Boxes', href: '/admin/devices', icon: Cpu, active: true },
     { label: 'Charging Sessions', href: '#', icon: Zap, active: false },
     { label: 'Battery Swaps', href: '#', icon: BatteryCharging, active: false },
     { label: 'Financial Ledger', href: '#', icon: Wallet, active: false },

@@ -6,6 +6,8 @@ use App\Domain\Agents\Enums\AgentStatus;
 use App\Domain\Agents\Models\Agent;
 use App\Domain\Agents\Models\AgentStation;
 use App\Domain\Customers\Models\Customer;
+use App\Domain\Devices\Enums\OnlineStatus;
+use App\Domain\Devices\Models\AgentBox;
 use App\Domain\Identity\Models\AuditLog;
 use App\Http\Controllers\Controller;
 use Inertia\Inertia;
@@ -21,9 +23,8 @@ class DashboardController extends Controller
             'pending_agents' => Agent::where('status', AgentStatus::Pending)->count(),
             'total_customers' => Customer::count(),
             'total_stations' => AgentStation::count(),
-            // Phase 2 & 3 will populate live device, session, and TZS ledger metrics
-            'active_devices' => 0,
-            'offline_devices' => 0,
+            'active_devices' => AgentBox::where('online_status', OnlineStatus::Online)->count(),
+            'offline_devices' => AgentBox::where('online_status', OnlineStatus::Offline)->count(),
             'total_company_revenue_tzs' => '0.00',
             'total_agent_commission_tzs' => '0.00',
             'pending_settlements_tzs' => '0.00',

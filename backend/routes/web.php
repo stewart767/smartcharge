@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\AgentBoxController;
 use App\Http\Controllers\Admin\AgentController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CustomerController;
@@ -23,4 +24,10 @@ Route::middleware(['auth', 'user.type:admin'])->prefix('admin')->name('admin.')-
     Route::post('/agents/{agent:uuid}/suspend', [AgentController::class, 'suspend'])->name('agents.suspend');
 
     Route::get('/customers', [CustomerController::class, 'index'])->name('customers.index');
+
+    Route::get('/devices', [AgentBoxController::class, 'index'])->name('devices.index');
+    Route::post('/devices', [AgentBoxController::class, 'store'])->name('devices.store');
+    Route::get('/devices/{agentBox:uuid}', [AgentBoxController::class, 'show'])->name('devices.show');
+    Route::post('/devices/{agentBox:uuid}/assign', [AgentBoxController::class, 'assign'])->name('devices.assign');
+    Route::post('/devices/{agentBox:uuid}/commands', [AgentBoxController::class, 'dispatchCommand'])->name('devices.commands');
 });
