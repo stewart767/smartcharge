@@ -42,7 +42,7 @@ const navItems = [
     { label: 'Agent Boxes', href: '/admin/devices', icon: Cpu, active: true },
     { label: 'Charging Sessions', href: '#', icon: Zap, active: false },
     { label: 'Battery Swaps', href: '#', icon: BatteryCharging, active: false },
-    { label: 'Financial Ledger', href: '#', icon: Wallet, active: false },
+    { label: 'Financial Ledger', href: '/admin/finance', icon: Wallet, active: true },
 ];
 
 export default function AdminLayout({ title, children }: AdminLayoutProps) {

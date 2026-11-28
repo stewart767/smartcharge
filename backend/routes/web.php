@@ -5,6 +5,8 @@ use App\Http\Controllers\Admin\AgentController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\FinanceController;
+use App\Http\Controllers\Admin\SettlementController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('admin.dashboard'));
@@ -30,4 +32,8 @@ Route::middleware(['auth', 'user.type:admin'])->prefix('admin')->name('admin.')-
     Route::get('/devices/{agentBox:uuid}', [AgentBoxController::class, 'show'])->name('devices.show');
     Route::post('/devices/{agentBox:uuid}/assign', [AgentBoxController::class, 'assign'])->name('devices.assign');
     Route::post('/devices/{agentBox:uuid}/commands', [AgentBoxController::class, 'dispatchCommand'])->name('devices.commands');
+
+    Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index');
+    Route::post('/settlements/{payoutRequest:uuid}/approve', [SettlementController::class, 'approve'])->name('settlements.approve');
+    Route::post('/settlements/{payoutRequest:uuid}/reject', [SettlementController::class, 'reject'])->name('settlements.reject');
 });

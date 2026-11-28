@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AgentFinanceController;
 use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\IoTController;
 use Illuminate\Support\Facades\Route;
@@ -16,6 +17,11 @@ Route::prefix('v1')->group(function (): void {
             Route::get('/me', [AuthController::class, 'me']);
             Route::post('/logout', [AuthController::class, 'logout']);
         });
+    });
+
+    Route::prefix('agent')->middleware(['auth:sanctum', 'user.type:agent'])->group(function (): void {
+        Route::get('/finance/summary', [AgentFinanceController::class, 'summary']);
+        Route::post('/finance/withdrawals', [AgentFinanceController::class, 'requestWithdrawal']);
     });
 
     Route::prefix('iot')->middleware(['device.auth', 'throttle:120,1'])->group(function (): void {

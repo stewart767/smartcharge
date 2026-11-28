@@ -8,7 +8,11 @@ use App\Domain\Agents\Models\AgentStation;
 use App\Domain\Customers\Models\Customer;
 use App\Domain\Devices\Enums\OnlineStatus;
 use App\Domain\Devices\Models\AgentBox;
+use App\Domain\Finance\Models\LedgerAccount;
+use App\Domain\Finance\Models\Wallet;
+use App\Domain\Finance\Services\LedgerService;
 use App\Domain\Identity\Models\AuditLog;
+use App\Domain\Settlements\Models\PayoutRequest;
 use App\Http\Controllers\Controller;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -25,9 +29,15 @@ class DashboardController extends Controller
             'total_stations' => AgentStation::count(),
             'active_devices' => AgentBox::where('online_status', OnlineStatus::Online)->count(),
             'offline_devices' => AgentBox::where('online_status', OnlineStatus::Offline)->count(),
-            'total_company_revenue_tzs' => '0.00',
-            'total_agent_commission_tzs' => '0.00',
-            'pending_settlements_tzs' => '0.00',
+            'total_company_revenue_tzs' => number_format(
+                (float) (LedgerAccount::where('code', LedgerService::COMPANY_REVENUE_CODE)->value('balance') ?? 0),
+                2,
+            ),
+            'total_agent_commission_tzs' => number_format((float) Wallet::sum('total_earned'), 2),
+            'pending_settlements_tzs' => number_format(
+                (float) PayoutRequest::where('status', 'pending')->sum('amount'),
+                2,
+            ),
         ];
 
         $recentAgents = Agent::with('user:id,name,phone')
