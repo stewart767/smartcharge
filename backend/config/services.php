@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Firebase Cloud Messaging (FCM)
+    |--------------------------------------------------------------------------
+    | FCM Legacy HTTP API server key.
+    | Leave FCM_SERVER_KEY blank during the pilot — notifications will be
+    | logged but push delivery will be skipped gracefully.
+    */
+    'fcm' => [
+        'server_key' => env('FCM_SERVER_KEY'),
+    ],
+
 ];

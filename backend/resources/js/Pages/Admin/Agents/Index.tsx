@@ -1,4 +1,4 @@
-import { Head, router } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import StatusBadge from '@/Components/StatusBadge';
 
@@ -90,7 +90,12 @@ export default function AgentsIndex({ agents, filters }: AgentsIndexProps) {
                                 agents.data.map((agent) => (
                                     <tr key={agent.uuid} className="hover:bg-slate-50">
                                         <td className="px-5 py-4">
-                                            <div className="font-semibold text-navy-900">{agent.business_name}</div>
+                                            <Link
+                                                href={`/admin/agents/${agent.uuid}`}
+                                                className="font-semibold text-navy-900 hover:text-smart-600 transition-colors"
+                                            >
+                                                {agent.business_name}
+                                            </Link>
                                             <div className="text-xs text-slate-500">{agent.agent_code}</div>
                                         </td>
                                         <td className="px-5 py-4">
@@ -106,6 +111,12 @@ export default function AgentsIndex({ agents, filters }: AgentsIndexProps) {
                                         </td>
                                         <td className="px-5 py-4">
                                             <div className="flex items-center gap-2">
+                                                <Link
+                                                    href={`/admin/agents/${agent.uuid}`}
+                                                    className="px-2.5 py-1 rounded-md border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-medium"
+                                                >
+                                                    View
+                                                </Link>
                                                 {agent.status === 'pending' && (
                                                     <>
                                                         <button

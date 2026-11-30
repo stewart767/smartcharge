@@ -43,6 +43,7 @@ const navItems = [
     { label: 'Charging Sessions', href: '#', icon: Zap, active: false },
     { label: 'Battery Swaps', href: '#', icon: BatteryCharging, active: false },
     { label: 'Financial Ledger', href: '/admin/finance', icon: Wallet, active: true },
+    { label: 'Payments', href: '/admin/finance/payments', icon: Wallet, active: true },
 ];
 
 export default function AdminLayout({ title, children }: AdminLayoutProps) {
@@ -92,7 +93,11 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
                 <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
                     {navItems.map((item) => {
                         const Icon = item.icon;
-                        const isCurrent = currentPath.startsWith(item.href) && item.href !== '#';
+                        const isCurrent =
+                            item.href !== '#' &&
+                            (item.href === '/admin/finance'
+                                ? currentPath === '/admin/finance'
+                                : currentPath.startsWith(item.href));
                         if (!item.active) {
                             return (
                                 <div

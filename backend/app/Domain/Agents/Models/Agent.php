@@ -3,10 +3,13 @@
 namespace App\Domain\Agents\Models;
 
 use App\Domain\Agents\Enums\AgentStatus;
+use App\Domain\Devices\Models\AgentBox;
+use App\Domain\Finance\Models\Wallet;
 use App\Domain\Identity\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
@@ -71,6 +74,16 @@ class Agent extends Model
     public function stations(): HasMany
     {
         return $this->hasMany(AgentStation::class);
+    }
+
+    public function agentBoxes(): HasMany
+    {
+        return $this->hasMany(AgentBox::class);
+    }
+
+    public function wallet(): HasOne
+    {
+        return $this->hasOne(Wallet::class);
     }
 
     public function canOperateDevices(): bool

@@ -21,6 +21,7 @@ Route::middleware(['auth', 'user.type:admin'])->prefix('admin')->name('admin.')-
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
     Route::get('/agents', [AgentController::class, 'index'])->name('agents.index');
+    Route::get('/agents/{agent:uuid}', [AgentController::class, 'show'])->name('agents.show');
     Route::post('/agents/{agent:uuid}/approve', [AgentController::class, 'approve'])->name('agents.approve');
     Route::post('/agents/{agent:uuid}/reject', [AgentController::class, 'reject'])->name('agents.reject');
     Route::post('/agents/{agent:uuid}/suspend', [AgentController::class, 'suspend'])->name('agents.suspend');
@@ -34,6 +35,7 @@ Route::middleware(['auth', 'user.type:admin'])->prefix('admin')->name('admin.')-
     Route::post('/devices/{agentBox:uuid}/commands', [AgentBoxController::class, 'dispatchCommand'])->name('devices.commands');
 
     Route::get('/finance', [FinanceController::class, 'index'])->name('finance.index');
+    Route::get('/finance/payments', [FinanceController::class, 'payments'])->name('finance.payments');
     Route::post('/settlements/{payoutRequest:uuid}/approve', [SettlementController::class, 'approve'])->name('settlements.approve');
     Route::post('/settlements/{payoutRequest:uuid}/reject', [SettlementController::class, 'reject'])->name('settlements.reject');
 });

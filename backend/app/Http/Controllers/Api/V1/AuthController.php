@@ -161,9 +161,68 @@ class AuthController extends Controller
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json([
-            'user' => $this->formatUser($request->user()),
+        $user = $request->user();
+        $extra = [];
+
+        if ($user->user_type->value === 'agent' && $user->agent) {
+            $extra['agent'] = [
+                'uuid'         => $user->agent->uuid,
+                'agent_code'   => $user->agent->agent_code,
+                'business_name'=> $user->agent->business_name,
+                'status'       => $user->agent->status->value,
+                'can_operate'  => $user->agent->canOperateDevices(),
+            ];
+        }
+
+        if ($user->user_type->value === 'customer' && $user->customer) {
+            $extra['customer'] = [
+                'uuid'          => $user->customer->uuid,
+                'customer_code' => $user->customer->customer_code,
+            ];
+        }
+
+        return response()->json(array_merge(['user' => $this->formatUser($user)], $extra));
+    }
+
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'name'  => ['sometimes', 'string', 'max:150'],
+            'email' => ['sometimes', 'nullable', 'email', 'max:150', 'unique:users,email,' . $request->user()->id],
         ]);
+
+        $request->user()->update($validated);
+
+        return response()->json([
+            'message' => 'Profile updated.',
+            'user'    => $this->formatUser($request->user()->fresh()),
+        ]);
+    }
+
+    public function resetPassword(Request $request, OtpService $otpService): JsonResponse
+    {
+        $validated = $request->validate([
+            'phone'                 => ['required', 'string', 'max:20'],
+            'code'                  => ['required', 'string', 'size:6'],
+            'password'              => ['required', 'confirmed', Password::min(8)],
+        ]);
+
+        $verified = $otpService->verify($validated['phone'], $validated['code'], 'password_reset');
+        if (! $verified) {
+            return response()->json(['message' => 'Invalid or expired verification code.'], 422);
+        }
+
+        $user = User::where('phone', $validated['phone'])->first();
+        if (! $user) {
+            return response()->json(['message' => 'No account found with this phone number.'], 404);
+        }
+
+        $user->update(['password' => $validated['password']]);
+
+        // Revoke all existing tokens after password reset
+        $user->tokens()->delete();
+
+        return response()->json(['message' => 'Password reset successfully. Please log in again.']);
     }
 
     public function logout(Request $request): JsonResponse
