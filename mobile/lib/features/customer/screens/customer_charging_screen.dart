@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/models/auth_user.dart';
@@ -25,6 +26,44 @@ class _CustomerChargingScreenState extends State<CustomerChargingScreen> {
   String? _quotedAmount;
   String? _statusMessage;
   bool _loading = false;
+  bool _loadingStations = false;
+  List<Map<String, dynamic>> _nearbyStations = [];
+
+  @override
+  void dispose() {
+    _qrController.dispose();
+    _kwhController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _scanQr() async {
+    final scanned = await Navigator.of(context).push<String>(
+      MaterialPageRoute(builder: (_) => const _QrScannerPage()),
+    );
+    if (scanned != null && scanned.isNotEmpty && mounted) {
+      setState(() => _qrController.text = scanned);
+    }
+  }
+
+  Future<void> _loadNearbyStations() async {
+    setState(() {
+      _loadingStations = true;
+      _statusMessage = null;
+    });
+    try {
+      // Default Dar es Salaam center; replace with GPS when location permission is enabled
+      final res = await widget.apiClient.get(
+        '/customer/stations/nearby?lat=-6.7924&lng=39.2083&radius_km=25',
+      );
+      setState(() {
+        _nearbyStations = (res['data'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      });
+    } catch (e) {
+      setState(() => _statusMessage = e.toString());
+    } finally {
+      if (mounted) setState(() => _loadingStations = false);
+    }
+  }
 
   Future<void> _fetchQuote() async {
     setState(() {
@@ -87,9 +126,14 @@ class _CustomerChargingScreenState extends State<CustomerChargingScreen> {
                 const SizedBox(height: 12),
                 TextField(
                   controller: _qrController,
-                  decoration: const InputDecoration(
+                  decoration: InputDecoration(
                     labelText: 'Agent Box QR Code',
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
+                    suffixIcon: IconButton(
+                      tooltip: 'Scan QR Code',
+                      icon: const Icon(Icons.qr_code_scanner),
+                      onPressed: _scanQr,
+                    ),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -155,7 +199,74 @@ class _CustomerChargingScreenState extends State<CustomerChargingScreen> {
             ),
           ),
         ),
+        const SizedBox(height: 16),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text('Nearby Stations', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+            TextButton.icon(
+              onPressed: _loadingStations ? null : _loadNearbyStations,
+              icon: const Icon(Icons.location_searching, size: 18),
+              label: Text(_loadingStations ? 'Searching...' : 'Find Nearby'),
+            ),
+          ],
+        ),
+        if (_nearbyStations.isNotEmpty)
+          ..._nearbyStations.map((s) {
+            final online = s['online_status'] == 'online';
+            return Card(
+              child: ListTile(
+                leading: Icon(
+                  Icons.ev_station,
+                  color: online ? AppTheme.smartGreenDark : Colors.grey,
+                ),
+                title: Text('${s['agent_name'] ?? s['serial_number']}'),
+                subtitle: Text('${s['serial_number']} · ${s['distance_km']} km · ${s['online_status']}'),
+                trailing: const Icon(Icons.qr_code),
+                onTap: () {
+                  final qr = s['qr_code_payload'] as String?;
+                  if (qr != null && qr.isNotEmpty) {
+                    setState(() => _qrController.text = qr);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Selected station ${s['serial_number']}')),
+                    );
+                  }
+                },
+              ),
+            );
+          }),
       ],
+    );
+  }
+}
+
+class _QrScannerPage extends StatefulWidget {
+  const _QrScannerPage();
+
+  @override
+  State<_QrScannerPage> createState() => _QrScannerPageState();
+}
+
+class _QrScannerPageState extends State<_QrScannerPage> {
+  bool _popped = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Scan Agent Box QR')),
+      body: MobileScanner(
+        onDetect: (capture) {
+          if (_popped) return;
+          for (final barcode in capture.barcodes) {
+            final raw = barcode.rawValue;
+            if (raw != null && raw.isNotEmpty) {
+              _popped = true;
+              Navigator.of(context).pop(raw);
+              break;
+            }
+          }
+        },
+      ),
     );
   }
 }
