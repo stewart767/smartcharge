@@ -20,6 +20,10 @@ class DeviceCommand extends Model
         'issued_by',
         'dispatched_at',
         'acknowledged_at',
+        'executing_at',
+        'completed_at',
+        'timed_out_at',
+        'cancelled_at',
         'response_payload',
         'error_message',
     ];
@@ -27,12 +31,16 @@ class DeviceCommand extends Model
     protected function casts(): array
     {
         return [
-            'command_type' => CommandType::class,
-            'status' => CommandStatus::class,
-            'payload' => 'array',
+            'command_type'     => CommandType::class,
+            'status'           => CommandStatus::class,
+            'payload'          => 'array',
             'response_payload' => 'array',
-            'dispatched_at' => 'datetime',
-            'acknowledged_at' => 'datetime',
+            'dispatched_at'    => 'datetime',
+            'acknowledged_at'  => 'datetime',
+            'executing_at'     => 'datetime',
+            'completed_at'     => 'datetime',
+            'timed_out_at'     => 'datetime',
+            'cancelled_at'     => 'datetime',
         ];
     }
 

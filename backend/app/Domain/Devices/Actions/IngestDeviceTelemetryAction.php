@@ -19,6 +19,9 @@ class IngestDeviceTelemetryAction
         $adapter = $this->adapterManager->resolveFor($agentBox);
         $normalized = $adapter->parseTelemetry($agentBox, $payload);
 
+        // Validate for stale readings and out-of-range values before persisting
+        $normalized->validate();
+
         return DB::transaction(function () use ($agentBox, $normalized): DeviceTelemetry {
             $telemetry = DeviceTelemetry::create([
                 'agent_box_id' => $agentBox->id,

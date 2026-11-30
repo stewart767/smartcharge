@@ -73,16 +73,26 @@ class IoTController extends Controller
         }
 
         $validated = $request->validate([
-            'success' => ['required', 'boolean'],
+            'success'          => ['required', 'boolean'],
+            'new_state'        => ['nullable', 'string', 'in:acknowledged,executing,completed'],
             'response_payload' => ['nullable', 'array'],
-            'error_message' => ['nullable', 'string', 'max:500'],
+            'error_message'    => ['nullable', 'string', 'max:500'],
         ]);
+
+        if ($command->status->isTerminal()) {
+            return response()->json([
+                'command_uuid' => $command->uuid,
+                'status'       => $command->status->value,
+                'message'      => 'Command already in terminal state; acknowledgement ignored.',
+            ]);
+        }
 
         $updated = $action->execute(
             $command,
             (bool) $validated['success'],
             $validated['response_payload'] ?? [],
             $validated['error_message'] ?? null,
+            $validated['new_state'] ?? 'acknowledged',
         );
 
         return response()->json([
