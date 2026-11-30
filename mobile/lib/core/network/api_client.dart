@@ -50,6 +50,15 @@ class ApiClient {
     return _decode(response);
   }
 
+  Future<Map<String, dynamic>> put(String path, Map<String, dynamic> body) async {
+    final response = await _client.put(
+      Uri.parse('${AppConfig.apiBaseUrl}$path'),
+      headers: _headers(),
+      body: jsonEncode(body),
+    );
+    return _decode(response);
+  }
+
   Map<String, dynamic> _decode(http.Response response) {
     final decoded = response.body.isNotEmpty
         ? jsonDecode(response.body) as Map<String, dynamic>

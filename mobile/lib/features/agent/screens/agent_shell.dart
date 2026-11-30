@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/models/auth_user.dart';
+import '../../shared/screens/notifications_screen.dart';
+import '../../shared/screens/profile_tab.dart';
+import 'agent_operations_screen.dart';
 import 'agent_wallet_screen.dart';
 
 class AgentShell extends StatefulWidget {
@@ -27,24 +30,35 @@ class _AgentShellState extends State<AgentShell> {
   Widget build(BuildContext context) {
     final pages = [
       AgentWalletScreen(apiClient: widget.apiClient),
-      Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text('Battery Swap & Recharge Operations for ${widget.user.name}'),
-        ),
-      ),
-      ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          ListTile(title: Text(widget.user.name), subtitle: Text('Agent · ${widget.user.phone}')),
-          const SizedBox(height: 12),
-          ElevatedButton(onPressed: widget.onLogout, child: const Text('Sign Out')),
-        ],
+      AgentOperationsScreen(apiClient: widget.apiClient),
+      ProfileTab(
+        user: widget.user,
+        apiClient: widget.apiClient,
+        onLogout: widget.onLogout,
+        roleLabel: 'Agent',
       ),
     ];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('SmartCharge Agent')),
+      appBar: AppBar(
+        title: const Text('SmartCharge Agent'),
+        actions: [
+          IconButton(
+            tooltip: 'Notifications',
+            icon: const Icon(Icons.notifications_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => NotificationsScreen(
+                    apiClient: widget.apiClient,
+                    rolePrefix: 'agent',
+                  ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
       body: pages[_index],
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
@@ -52,7 +66,7 @@ class _AgentShellState extends State<AgentShell> {
         onDestinationSelected: (i) => setState(() => _index = i),
         destinations: const [
           NavigationDestination(icon: Icon(Icons.account_balance_wallet), label: 'Earnings'),
-          NavigationDestination(icon: Icon(Icons.battery_charging_full), label: 'Swaps'),
+          NavigationDestination(icon: Icon(Icons.ev_station), label: 'Station'),
           NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
         ],
       ),

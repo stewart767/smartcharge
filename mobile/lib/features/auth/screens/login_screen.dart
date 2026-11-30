@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/auth_user.dart';
 import '../services/auth_service.dart';
+import 'password_reset_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -99,6 +100,16 @@ class _LoginScreenState extends State<LoginScreen> {
                       child: Text(_loading ? 'Signing in...' : 'Sign In'),
                     ),
                     const SizedBox(height: 12),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => PasswordResetScreen(authService: widget.authService),
+                          ),
+                        );
+                      },
+                      child: const Text('Forgot Password?'),
+                    ),
                     TextButton(
                       onPressed: () {
                         Navigator.of(context).push(

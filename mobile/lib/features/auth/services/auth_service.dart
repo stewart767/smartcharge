@@ -91,6 +91,35 @@ class AuthService {
     });
   }
 
+  Future<String?> sendPasswordResetOtp(String phone) async {
+    final res = await apiClient.post('/auth/otp/send', {
+      'phone': phone.trim(),
+      'purpose': 'password_reset',
+    });
+    return res['otp_preview'] as String?;
+  }
+
+  Future<void> resetPassword({
+    required String phone,
+    required String code,
+    required String password,
+  }) async {
+    await apiClient.post('/auth/password/reset', {
+      'phone': phone.trim(),
+      'code': code.trim(),
+      'password': password,
+      'password_confirmation': password,
+    });
+  }
+
+  Future<AuthUser> updateProfile({String? name, String? email}) async {
+    final payload = <String, dynamic>{};
+    if (name != null && name.trim().isNotEmpty) payload['name'] = name.trim();
+    if (email != null) payload['email'] = email.trim().isEmpty ? null : email.trim();
+    final res = await apiClient.put('/auth/me', payload);
+    return AuthUser.fromJson(res['user'] as Map<String, dynamic>);
+  }
+
   Future<void> logout() async {
     try {
       await apiClient.post('/auth/logout', {});

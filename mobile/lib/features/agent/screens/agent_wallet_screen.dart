@@ -13,6 +13,8 @@ class AgentWalletScreen extends StatefulWidget {
 
 class _AgentWalletScreenState extends State<AgentWalletScreen> {
   Map<String, dynamic>? _summary;
+  List<Map<String, dynamic>> _transactions = [];
+  List<Map<String, dynamic>> _withdrawals = [];
   String? _error;
   bool _loading = true;
   final _amountController = TextEditingController();
@@ -25,14 +27,29 @@ class _AgentWalletScreenState extends State<AgentWalletScreen> {
     _load();
   }
 
+  @override
+  void dispose() {
+    _amountController.dispose();
+    _phoneController.dispose();
+    super.dispose();
+  }
+
   Future<void> _load() async {
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
-      final res = await widget.apiClient.get('/agent/finance/summary');
-      setState(() => _summary = res);
+      final results = await Future.wait([
+        widget.apiClient.get('/agent/finance/summary'),
+        widget.apiClient.get('/agent/finance/transactions'),
+        widget.apiClient.get('/agent/finance/withdrawals'),
+      ]);
+      setState(() {
+        _summary = results[0];
+        _transactions = (results[1]['data'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+        _withdrawals = (results[2]['data'] as List<dynamic>? ?? []).cast<Map<String, dynamic>>();
+      });
     } catch (e) {
       setState(() => _error = e.toString());
     } finally {
@@ -113,6 +130,54 @@ class _AgentWalletScreenState extends State<AgentWalletScreen> {
               ),
             ),
           ),
+          const SizedBox(height: 18),
+          const Text('Withdrawal History', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          const SizedBox(height: 8),
+          if (_withdrawals.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(14),
+                child: Text('No withdrawal requests yet.', style: TextStyle(color: Colors.black54)),
+              ),
+            )
+          else
+            ..._withdrawals.map((w) => Card(
+                  child: ListTile(
+                    title: Text('TZS ${w['amount']} · ${(w['provider'] ?? '').toString().toUpperCase()}'),
+                    subtitle: Text('${w['reference']} · ${w['destination_phone']}'),
+                    trailing: Text(
+                      '${w['status']}',
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 12),
+                    ),
+                  ),
+                )),
+          const SizedBox(height: 18),
+          const Text('Recent Wallet Transactions', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+          const SizedBox(height: 8),
+          if (_transactions.isEmpty)
+            const Card(
+              child: Padding(
+                padding: EdgeInsets.all(14),
+                child: Text('No wallet transactions yet.', style: TextStyle(color: Colors.black54)),
+              ),
+            )
+          else
+            ..._transactions.map((t) {
+              final isCredit = t['direction'] == 'credit';
+              return Card(
+                child: ListTile(
+                  title: Text('${t['description'] ?? t['reference']}'),
+                  subtitle: Text('${t['bucket']} · Balance: TZS ${t['balance_after']}'),
+                  trailing: Text(
+                    '${isCredit ? '+' : '-'}TZS ${t['amount']}',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: isCredit ? AppTheme.smartGreenDark : Colors.red,
+                    ),
+                  ),
+                ),
+              );
+            }),
         ],
       ),
     );
