@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/premium_widgets.dart';
 
 class CustomerHistoryScreen extends StatefulWidget {
   final ApiClient apiClient;
@@ -47,20 +48,56 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
       showModalBottomSheet<void>(
         context: context,
         isScrollControlled: true,
-        shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        ),
-        builder: (ctx) => Padding(
-          padding: const EdgeInsets.all(20),
+        backgroundColor: Colors.transparent,
+        builder: (ctx) => Container(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+          ),
+          padding: const EdgeInsets.fromLTRB(22, 14, 22, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'SmartCharge Receipt',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppTheme.navy900),
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppTheme.borderSubtle,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
               ),
-              const Divider(height: 24),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: AppTheme.mintSoft,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(Icons.receipt_long_rounded, color: AppTheme.smartGreenDark),
+                  ),
+                  const SizedBox(width: 12),
+                  const Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'SmartCharge Receipt',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
+                      ),
+                      Text(
+                        'Verified Transaction Record',
+                        style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+              const Divider(height: 28),
               _row('Reference', '${receipt['reference'] ?? '—'}'),
               _row('Station', '${receipt['station_name'] ?? '—'}'),
               _row('Service Tier', '${receipt['service_tier'] ?? '—'}'),
@@ -71,7 +108,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
               _row('Payment Ref', '${receipt['payment_reference'] ?? '—'}'),
               if (receipt['duration_minutes'] != null)
                 _row('Duration', '${receipt['duration_minutes']} min'),
-              const SizedBox(height: 16),
+              const SizedBox(height: 18),
               ElevatedButton(
                 onPressed: () => Navigator.of(ctx).pop(),
                 child: const Text('Close Receipt'),
@@ -89,12 +126,12 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(label, style: const TextStyle(color: Colors.black54, fontSize: 13)),
-          Text(value, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+          Text(label, style: const TextStyle(color: AppTheme.textMuted, fontSize: 13)),
+          Text(value, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textPrimary)),
         ],
       ),
     );
@@ -126,35 +163,49 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
               children: const [
                 SizedBox(height: 120),
                 Center(
-                  child: Text('No charging sessions yet.', style: TextStyle(color: Colors.black54)),
+                  child: Text('No charging sessions yet.', style: TextStyle(color: AppTheme.textMuted)),
                 ),
               ],
             )
           : ListView.separated(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
               itemCount: _sessions.length,
-              separatorBuilder: (_, __) => const SizedBox(height: 8),
+              separatorBuilder: (_, __) => const SizedBox(height: 10),
               itemBuilder: (context, index) {
                 final s = _sessions[index];
                 final status = (s['status'] as String?) ?? 'unknown';
                 final completed = status == 'completed';
                 return Card(
                   child: ListTile(
-                    leading: Icon(
-                      completed ? Icons.receipt_long : Icons.ev_station,
-                      color: completed ? AppTheme.smartGreenDark : AppTheme.navy900,
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    leading: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: completed ? AppTheme.mintSoft : AppTheme.inputFill,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Icon(
+                        completed ? Icons.receipt_long_rounded : Icons.ev_station_rounded,
+                        color: completed ? AppTheme.smartGreenDark : AppTheme.navy900,
+                      ),
                     ),
                     title: Text(
                       '${s['reference'] ?? 'Session'} · TZS ${s['quoted_amount_tzs'] ?? '0.00'}',
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
                     ),
-                    subtitle: Text(
-                      '${s['station_serial'] ?? 'Station'} · ${s['actual_energy_kwh'] ?? s['target_kwh'] ?? '0'} kWh · $status',
-                      style: const TextStyle(fontSize: 12),
+                    subtitle: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Row(
+                        children: [
+                          Text(
+                            '${s['station_serial'] ?? 'Station'} · ${s['actual_energy_kwh'] ?? s['target_kwh'] ?? '0'} kWh',
+                            style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                          ),
+                        ],
+                      ),
                     ),
-                    trailing: completed
-                        ? const Icon(Icons.chevron_right)
-                        : null,
+                    trailing: StatusPill(status: status),
                     onTap: completed && s['uuid'] != null
                         ? () => _openReceipt(s['uuid'] as String)
                         : null,

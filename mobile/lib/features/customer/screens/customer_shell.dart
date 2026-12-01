@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/premium_widgets.dart';
 import '../../auth/models/auth_user.dart';
 import '../../shared/screens/notifications_screen.dart';
 import '../../shared/screens/profile_tab.dart';
@@ -26,10 +26,25 @@ class CustomerShell extends StatefulWidget {
 class _CustomerShellState extends State<CustomerShell> {
   int _index = 0;
 
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => NotificationsScreen(
+          apiClient: widget.apiClient,
+          rolePrefix: 'customer',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
-      CustomerChargingScreen(apiClient: widget.apiClient, user: widget.user),
+      CustomerChargingScreen(
+        apiClient: widget.apiClient,
+        user: widget.user,
+        onOpenReceipts: () => setState(() => _index = 1),
+      ),
       CustomerHistoryScreen(apiClient: widget.apiClient),
       ProfileTab(
         user: widget.user,
@@ -40,34 +55,38 @@ class _CustomerShellState extends State<CustomerShell> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SmartCharge Customer'),
-        actions: [
-          IconButton(
-            tooltip: 'Notifications',
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => NotificationsScreen(
-                    apiClient: widget.apiClient,
-                    rolePrefix: 'customer',
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            GreetingHeader(
+              name: widget.user.name,
+              roleBadge: 'SmartCharge Customer',
+              onNotificationsTap: _openNotifications,
+            ),
+            Expanded(child: pages[_index]),
+          ],
+        ),
       ),
-      body: pages[_index],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        indicatorColor: AppTheme.smartGreen.withValues(alpha: 0.2),
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.qr_code_scanner), label: 'Charge'),
-          NavigationDestination(icon: Icon(Icons.receipt_long), label: 'Receipts'),
-          NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+      bottomNavigationBar: FloatingPillNavBar(
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        items: const [
+          FloatingPillNavItem(
+            icon: Icons.bolt_outlined,
+            activeIcon: Icons.bolt_rounded,
+            label: 'Charge',
+          ),
+          FloatingPillNavItem(
+            icon: Icons.receipt_long_outlined,
+            activeIcon: Icons.receipt_long_rounded,
+            label: 'Receipts',
+          ),
+          FloatingPillNavItem(
+            icon: Icons.person_outline_rounded,
+            activeIcon: Icons.person_rounded,
+            label: 'Profile',
+          ),
         ],
       ),
     );

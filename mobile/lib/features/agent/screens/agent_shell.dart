@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/premium_widgets.dart';
 import '../../auth/models/auth_user.dart';
 import '../../shared/screens/notifications_screen.dart';
 import '../../shared/screens/profile_tab.dart';
@@ -26,6 +26,17 @@ class AgentShell extends StatefulWidget {
 class _AgentShellState extends State<AgentShell> {
   int _index = 0;
 
+  void _openNotifications() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (_) => NotificationsScreen(
+          apiClient: widget.apiClient,
+          rolePrefix: 'agent',
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final pages = [
@@ -40,34 +51,38 @@ class _AgentShellState extends State<AgentShell> {
     ];
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('SmartCharge Agent'),
-        actions: [
-          IconButton(
-            tooltip: 'Notifications',
-            icon: const Icon(Icons.notifications_outlined),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (_) => NotificationsScreen(
-                    apiClient: widget.apiClient,
-                    rolePrefix: 'agent',
-                  ),
-                ),
-              );
-            },
-          ),
-        ],
+      body: SafeArea(
+        bottom: false,
+        child: Column(
+          children: [
+            GreetingHeader(
+              name: widget.user.name,
+              roleBadge: 'SmartCharge Agent',
+              onNotificationsTap: _openNotifications,
+            ),
+            Expanded(child: pages[_index]),
+          ],
+        ),
       ),
-      body: pages[_index],
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        indicatorColor: AppTheme.smartGreen.withValues(alpha: 0.2),
-        onDestinationSelected: (i) => setState(() => _index = i),
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.account_balance_wallet), label: 'Earnings'),
-          NavigationDestination(icon: Icon(Icons.ev_station), label: 'Station'),
-          NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
+      bottomNavigationBar: FloatingPillNavBar(
+        currentIndex: _index,
+        onTap: (i) => setState(() => _index = i),
+        items: const [
+          FloatingPillNavItem(
+            icon: Icons.account_balance_wallet_outlined,
+            activeIcon: Icons.account_balance_wallet_rounded,
+            label: 'Earnings',
+          ),
+          FloatingPillNavItem(
+            icon: Icons.ev_station_outlined,
+            activeIcon: Icons.ev_station_rounded,
+            label: 'Station',
+          ),
+          FloatingPillNavItem(
+            icon: Icons.person_outline_rounded,
+            activeIcon: Icons.person_rounded,
+            label: 'Profile',
+          ),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../core/widgets/premium_widgets.dart';
 
 class AgentOperationsScreen extends StatefulWidget {
   final ApiClient apiClient;
@@ -115,78 +116,144 @@ class _AgentOperationsScreenState extends State<AgentOperationsScreen> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(16, 6, 16, 20),
         children: [
-          const Text('Assigned Agent Boxes', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          const SizedBox(height: 8),
+          const Text(
+            'Assigned Agent Boxes',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary),
+          ),
+          const SizedBox(height: 10),
           if (_devices.isEmpty)
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('No Agent Boxes assigned yet.', style: TextStyle(color: Colors.black54)),
+                child: Text('No Agent Boxes assigned yet.', style: TextStyle(color: AppTheme.textMuted)),
               ),
             )
           else
             ..._devices.map((d) {
               final online = d['online_status'] == 'online';
               return Card(
+                margin: const EdgeInsets.only(bottom: 10),
                 child: ListTile(
-                  leading: Icon(
-                    Icons.ev_station,
-                    color: online ? AppTheme.smartGreenDark : Colors.grey,
+                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  leading: Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: online ? AppTheme.mintSoft : AppTheme.inputFill,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      Icons.ev_station_rounded,
+                      color: online ? AppTheme.smartGreenDark : AppTheme.textMuted,
+                    ),
                   ),
-                  title: Text('${d['serial_number']} (${d['hardware_model']})'),
-                  subtitle: Text('Status: ${d['online_status']} · Charging: ${d['charging_status']}'),
+                  title: Text(
+                    '${d['serial_number']} (${d['hardware_model']})',
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
+                  subtitle: Text(
+                    'Charging: ${d['charging_status']}',
+                    style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  ),
+                  trailing: StatusPill(status: '${d['online_status'] ?? 'offline'}'),
                 ),
               );
             }),
+
           const SizedBox(height: 18),
-          const Text('Station Subscription', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          const SizedBox(height: 8),
+          const Text(
+            'Station Subscription',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary),
+          ),
+          const SizedBox(height: 10),
           if (_currentSub != null)
-            Card(
-              child: ListTile(
-                title: Text('${(_currentSub!['plan'] as Map?)?['name'] ?? 'Active Plan'}'),
-                subtitle: Text('Status: ${_currentSub!['status']} · Renews: ${_currentSub!['renews_at'] ?? '—'}'),
-                trailing: TextButton(
-                  onPressed: () => _cancelSub(_currentSub!['uuid'] as String),
-                  child: const Text('Cancel', style: TextStyle(color: Colors.red)),
-                ),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppTheme.mintSoft,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppTheme.mintBorder),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${(_currentSub!['plan'] as Map?)?['name'] ?? 'Active Plan'}',
+                          style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppTheme.forestDark),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          'Renews: ${_currentSub!['renews_at'] ?? '—'}',
+                          style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => _cancelSub(_currentSub!['uuid'] as String),
+                    child: const Text('Cancel', style: TextStyle(color: Color(0xFFB91C1C), fontWeight: FontWeight.w700)),
+                  ),
+                ],
               ),
             )
           else if (_plans.isEmpty)
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('No subscription plans available.', style: TextStyle(color: Colors.black54)),
+                child: Text('No subscription plans available.', style: TextStyle(color: AppTheme.textMuted)),
               ),
             )
           else
             ..._plans.map((p) => Card(
+                  margin: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
-                    title: Text('${p['name']}'),
-                    subtitle: Text('TZS ${p['monthly_fee_tzs']} / month'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    title: Text('${p['name']}', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    subtitle: Text('TZS ${p['monthly_fee_tzs']} / month', style: const TextStyle(color: AppTheme.smartGreenDark, fontWeight: FontWeight.w600)),
                     trailing: ElevatedButton(
                       onPressed: () => _subscribe(p['uuid'] as String),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.smartGreen,
+                        foregroundColor: AppTheme.navy950,
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                      ),
                       child: const Text('Subscribe'),
                     ),
                   ),
                 )),
+
           const SizedBox(height: 18),
-          const Text('Recent Charging Activity', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
-          const SizedBox(height: 8),
+          const Text(
+            'Recent Charging Activity',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: AppTheme.textPrimary),
+          ),
+          const SizedBox(height: 10),
           if (_sessions.isEmpty)
             const Card(
               child: Padding(
                 padding: EdgeInsets.all(16),
-                child: Text('No charging sessions yet.', style: TextStyle(color: Colors.black54)),
+                child: Text('No charging sessions yet.', style: TextStyle(color: AppTheme.textMuted)),
               ),
             )
           else
             ..._sessions.map((s) => Card(
+                  margin: const EdgeInsets.only(bottom: 10),
                   child: ListTile(
-                    title: Text('${s['reference']} · TZS ${s['quoted_amount_tzs']}'),
-                    subtitle: Text('${s['customer_name'] ?? 'Customer'} · ${s['device_serial'] ?? ''} · ${s['status']}'),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                    title: Text(
+                      '${s['reference']} · TZS ${s['quoted_amount_tzs']}',
+                      style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                    ),
+                    subtitle: Text(
+                      '${s['customer_name'] ?? 'Customer'} · ${s['device_serial'] ?? ''}',
+                      style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                    ),
+                    trailing: StatusPill(status: '${s['status'] ?? 'pending'}'),
                   ),
                 )),
         ],
