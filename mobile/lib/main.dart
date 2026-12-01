@@ -112,11 +112,13 @@ class _RoleRouterState extends State<RoleRouter> {
           user: _user!,
           apiClient: widget.apiClient,
           onLogout: _logout,
+          onUserUpdated: (updated) => setState(() => _user = updated),
         ),
       UserRole.customer => CustomerShell(
           user: _user!,
           apiClient: widget.apiClient,
           onLogout: _logout,
+          onUserUpdated: (updated) => setState(() => _user = updated),
         ),
       UserRole.unknown => Scaffold(
           body: Center(

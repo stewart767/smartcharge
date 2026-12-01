@@ -12,12 +12,14 @@ class AgentShell extends StatefulWidget {
   final AuthUser user;
   final ApiClient apiClient;
   final VoidCallback onLogout;
+  final ValueChanged<AuthUser>? onUserUpdated;
 
   const AgentShell({
     super.key,
     required this.user,
     required this.apiClient,
     required this.onLogout,
+    this.onUserUpdated,
   });
 
   @override
@@ -47,6 +49,7 @@ class _AgentShellState extends State<AgentShell> {
         user: widget.user,
         apiClient: widget.apiClient,
         onLogout: widget.onLogout,
+        onUserUpdated: widget.onUserUpdated,
         roleLabel: 'Agent',
       ),
     ];

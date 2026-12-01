@@ -5,6 +5,7 @@ import '../models/auth_user.dart';
 class AuthService {
   final ApiClient apiClient;
   final TokenStorage tokenStorage;
+  String? lastOtpPreview;
 
   AuthService({required this.apiClient, required this.tokenStorage});
 
@@ -54,6 +55,7 @@ class AuthService {
 
     final token = res['token'] as String;
     final user = AuthUser.fromJson(res['user'] as Map<String, dynamic>);
+    lastOtpPreview = res['otp_preview']?.toString();
 
     apiClient.setToken(token);
     await tokenStorage.saveSession(token, user.role.name);
@@ -78,10 +80,20 @@ class AuthService {
 
     final token = res['token'] as String;
     final user = AuthUser.fromJson(res['user'] as Map<String, dynamic>);
+    lastOtpPreview = res['otp_preview']?.toString();
 
     apiClient.setToken(token);
     await tokenStorage.saveSession(token, user.role.name);
     return user;
+  }
+
+  Future<String?> sendVerificationOtp(String phone) async {
+    final res = await apiClient.post('/auth/otp/send', {
+      'phone': phone.trim(),
+      'purpose': 'phone_verification',
+    });
+    lastOtpPreview = res['otp_preview']?.toString();
+    return lastOtpPreview;
   }
 
   Future<void> verifyOtp(String phone, String code) async {

@@ -9,7 +9,7 @@ class ApiException implements Exception {
   ApiException(this.statusCode, this.message);
 
   @override
-  String toString() => 'ApiException($statusCode): $message';
+  String toString() => message;
 }
 
 class ApiClient {
@@ -65,10 +65,15 @@ class ApiClient {
         : <String, dynamic>{};
 
     if (response.statusCode < 200 || response.statusCode >= 300) {
-      throw ApiException(
-        response.statusCode,
-        (decoded['message'] as String?) ?? 'Request failed',
-      );
+      String msg = (decoded['message'] as String?) ?? 'Request failed (${response.statusCode})';
+      final errors = decoded['errors'];
+      if (errors is Map && errors.isNotEmpty) {
+        final first = errors.values.first;
+        if (first is List && first.isNotEmpty) {
+          msg = first.first.toString();
+        }
+      }
+      throw ApiException(response.statusCode, msg);
     }
     return decoded;
   }

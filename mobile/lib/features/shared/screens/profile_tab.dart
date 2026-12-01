@@ -8,6 +8,7 @@ class ProfileTab extends StatefulWidget {
   final AuthUser user;
   final ApiClient apiClient;
   final VoidCallback onLogout;
+  final ValueChanged<AuthUser>? onUserUpdated;
   final String roleLabel;
 
   const ProfileTab({
@@ -15,6 +16,7 @@ class ProfileTab extends StatefulWidget {
     required this.user,
     required this.apiClient,
     required this.onLogout,
+    this.onUserUpdated,
     required this.roleLabel,
   });
 
@@ -44,10 +46,13 @@ class _ProfileTabState extends State<ProfileTab> {
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
-      await widget.apiClient.put('/auth/me', {
+      final res = await widget.apiClient.put('/auth/me', {
         'name': _nameController.text.trim(),
         'email': _emailController.text.trim().isEmpty ? null : _emailController.text.trim(),
       });
+      if (res['user'] is Map<String, dynamic>) {
+        widget.onUserUpdated?.call(AuthUser.fromJson(res['user'] as Map<String, dynamic>));
+      }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Profile updated.')),

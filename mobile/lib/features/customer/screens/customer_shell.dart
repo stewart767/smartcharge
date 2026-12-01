@@ -12,12 +12,14 @@ class CustomerShell extends StatefulWidget {
   final AuthUser user;
   final ApiClient apiClient;
   final VoidCallback onLogout;
+  final ValueChanged<AuthUser>? onUserUpdated;
 
   const CustomerShell({
     super.key,
     required this.user,
     required this.apiClient,
     required this.onLogout,
+    this.onUserUpdated,
   });
 
   @override
@@ -51,6 +53,7 @@ class _CustomerShellState extends State<CustomerShell> {
         user: widget.user,
         apiClient: widget.apiClient,
         onLogout: widget.onLogout,
+        onUserUpdated: widget.onUserUpdated,
         roleLabel: 'Customer',
       ),
     ];
