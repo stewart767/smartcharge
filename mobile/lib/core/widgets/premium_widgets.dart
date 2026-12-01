@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../i18n/app_strings.dart';
 import '../theme/app_theme.dart';
 
 class GreetingHeader extends StatelessWidget {
@@ -15,9 +16,9 @@ class GreetingHeader extends StatelessWidget {
 
   String _greeting() {
     final hour = DateTime.now().hour;
-    if (hour < 12) return 'Good morning,';
-    if (hour < 17) return 'Good afternoon,';
-    return 'Good evening,';
+    if (hour < 12) return AppStrings.t('good_morning');
+    if (hour < 17) return AppStrings.t('good_afternoon');
+    return AppStrings.t('good_evening');
   }
 
   String _initials(String fullName) {

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../../core/i18n/app_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/premium_widgets.dart';
 import '../../auth/models/auth_user.dart';
+import 'live_charging_screen.dart';
 
 class CustomerChargingScreen extends StatefulWidget {
   final ApiClient apiClient;
@@ -105,10 +107,29 @@ class _CustomerChargingScreenState extends State<CustomerChargingScreen> {
         'phone_number': widget.user.phone,
         'idempotency_key': 'mob-${DateTime.now().millisecondsSinceEpoch}',
       });
+      final sessionUuid = res['session_uuid']?.toString();
+      final reference = res['reference']?.toString() ?? 'SESSION';
+      final quotedTzs = res['quoted_amount_tzs']?.toString() ?? (_quotedAmount ?? '0.00');
       setState(() {
         _statusMessage =
-            'Session ${res['reference']} initiated. Confirm ${_provider.toUpperCase()} prompt on ${widget.user.phone}.';
+            'Session $reference initiated. Confirm ${_provider.toUpperCase()} prompt on ${widget.user.phone}.';
       });
+      if (mounted && sessionUuid != null && sessionUuid.isNotEmpty) {
+        Navigator.of(context).pop(); // close bottom sheet
+        Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => LiveChargingScreen(
+              apiClient: widget.apiClient,
+              sessionUuid: sessionUuid,
+              reference: reference,
+              provider: _provider,
+              phoneNumber: widget.user.phone,
+              initialAmountTzs: quotedTzs,
+              initialTargetKwh: _kwhController.text.trim(),
+            ),
+          ),
+        );
+      }
     } catch (e) {
       setState(() => _statusMessage = e.toString());
     } finally {
@@ -397,18 +418,18 @@ class _CustomerChargingScreenState extends State<CustomerChargingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Find & Charge',
-                      style: TextStyle(
+                    Text(
+                      AppStrings.t('find_and_charge'),
+                      style: const TextStyle(
                         color: Colors.white,
                         fontSize: 21,
                         fontWeight: FontWeight.w800,
                         letterSpacing: -0.4,
                       ),
                     ),
-                    const Text(
-                      'Your EV Today',
-                      style: TextStyle(
+                    Text(
+                      AppStrings.t('your_ev_today'),
+                      style: const TextStyle(
                         color: AppTheme.smartGreen,
                         fontSize: 21,
                         fontWeight: FontWeight.w900,
@@ -416,9 +437,9 @@ class _CustomerChargingScreenState extends State<CustomerChargingScreen> {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    const Text(
-                      'Scan an Agent Box QR and pay instantly with M-Pesa, Mixx, or Airtel Money.',
-                      style: TextStyle(color: Colors.white70, fontSize: 12, height: 1.35),
+                    Text(
+                      AppStrings.t('hero_desc'),
+                      style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.35),
                     ),
                     const SizedBox(height: 14),
                     ElevatedButton.icon(
@@ -430,7 +451,7 @@ class _CustomerChargingScreenState extends State<CustomerChargingScreen> {
                         textStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                       ),
                       icon: const Icon(Icons.qr_code_scanner, size: 18),
-                      label: const Text('Scan & Charge →'),
+                      label: Text(AppStrings.t('scan_and_charge')),
                     ),
                   ],
                 ),

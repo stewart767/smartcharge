@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/app_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/widgets/premium_widgets.dart';
 import '../../auth/models/auth_user.dart';
@@ -67,21 +68,21 @@ class _AgentShellState extends State<AgentShell> {
       bottomNavigationBar: FloatingPillNavBar(
         currentIndex: _index,
         onTap: (i) => setState(() => _index = i),
-        items: const [
+        items: [
           FloatingPillNavItem(
             icon: Icons.account_balance_wallet_outlined,
             activeIcon: Icons.account_balance_wallet_rounded,
-            label: 'Earnings',
+            label: AppStrings.t('earnings'),
           ),
           FloatingPillNavItem(
             icon: Icons.ev_station_outlined,
             activeIcon: Icons.ev_station_rounded,
-            label: 'Station',
+            label: AppStrings.t('station'),
           ),
           FloatingPillNavItem(
             icon: Icons.person_outline_rounded,
             activeIcon: Icons.person_rounded,
-            label: 'Profile',
+            label: AppStrings.t('profile'),
           ),
         ],
       ),

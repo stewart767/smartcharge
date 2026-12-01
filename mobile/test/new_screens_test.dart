@@ -3,12 +3,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:smartcharge_mobile/core/i18n/app_strings.dart';
 import 'package:smartcharge_mobile/core/network/api_client.dart';
 import 'package:smartcharge_mobile/features/agent/screens/agent_operations_screen.dart';
 import 'package:smartcharge_mobile/features/customer/screens/customer_history_screen.dart';
+import 'package:smartcharge_mobile/features/customer/screens/live_charging_screen.dart';
 import 'package:smartcharge_mobile/features/shared/screens/notifications_screen.dart';
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues({});
+  });
+
   testWidgets('CustomerHistoryScreen renders sessions and opens receipt modal', (tester) async {
     final mockClient = MockClient((request) async {
       if (request.url.path.endsWith('/customer/sessions')) {
@@ -151,5 +158,74 @@ void main() {
 
     expect(find.text('SC-TZ-9001 (SC-BOX-V1)'), findsOneWidget);
     expect(find.text('Pilot Monthly'), findsOneWidget);
+  });
+
+  testWidgets('LiveChargingScreen displays live kWh progress and completed receipt CTA', (tester) async {
+    final mockClient = MockClient((request) async {
+      if (request.url.path.endsWith('/charging/sessions/sess-live-1')) {
+        return http.Response(
+          jsonEncode({
+            'session_uuid': 'sess-live-1',
+            'reference': 'CHG-LIVE99',
+            'target_kwh': '5.0',
+            'actual_energy_kwh': '5.0',
+            'quoted_amount_tzs': '3150.00',
+            'status': 'completed',
+          }),
+          200,
+        );
+      }
+      return http.Response('{}', 404);
+    });
+
+    await AppLocale.setLocale('en');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: LiveChargingScreen(
+          apiClient: ApiClient(client: mockClient),
+          sessionUuid: 'sess-live-1',
+          reference: 'CHG-LIVE99',
+          provider: 'mpesa',
+          phoneNumber: '+255712345678',
+          initialAmountTzs: '3150.00',
+          initialTargetKwh: '5.0',
+          enablePolling: false,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('CHG-LIVE99'), findsOneWidget);
+    expect(find.text('5.00 kWh'), findsWidgets);
+    expect(find.text('View Receipt'), findsOneWidget);
+  });
+
+  testWidgets('LanguageTogglePill switches between English and Kiswahili', (tester) async {
+    await AppLocale.setLocale('en');
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ValueListenableBuilder<String>(
+            valueListenable: AppLocale.current,
+            builder: (context, _, __) => Column(
+              children: [
+                const LanguageTogglePill(),
+                Text(AppStrings.t('find_and_charge')),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Find & Charge'), findsOneWidget);
+
+    await tester.tap(find.text('SW'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Tafuta na Chaji'), findsOneWidget);
+
+    // Reset back to English
+    await AppLocale.setLocale('en');
   });
 }

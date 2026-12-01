@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/app_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../auth/models/auth_user.dart';
@@ -77,14 +78,23 @@ class _ProfileTabState extends State<ProfileTab> {
             subtitle: Text('${widget.roleLabel} · ${widget.user.phone}'),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
+        Card(
+          child: ListTile(
+            leading: const Icon(Icons.translate_rounded, color: AppTheme.navy900),
+            title: Text(AppStrings.t('language'), style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14)),
+            subtitle: const Text('English / Kiswahili', style: TextStyle(fontSize: 12)),
+            trailing: const LanguageTogglePill(),
+          ),
+        ),
+        const SizedBox(height: 12),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const Text('Edit Profile', style: TextStyle(fontWeight: FontWeight.bold)),
+                Text(AppStrings.t('edit_profile'), style: const TextStyle(fontWeight: FontWeight.bold)),
                 const SizedBox(height: 12),
                 TextField(
                   controller: _nameController,

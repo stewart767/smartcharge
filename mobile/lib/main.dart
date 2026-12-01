@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/i18n/app_strings.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/token_storage.dart';
 import 'core/theme/app_theme.dart';
@@ -8,7 +9,9 @@ import 'features/auth/screens/login_screen.dart';
 import 'features/auth/services/auth_service.dart';
 import 'features/customer/screens/customer_shell.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppLocale.load();
   runApp(SmartChargeApp());
 }
 
@@ -27,14 +30,17 @@ class SmartChargeApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'SmartCharge Tanzania',
-      theme: AppTheme.lightTheme,
-      debugShowCheckedModeBanner: false,
-      home: RoleRouter(
-        apiClient: apiClient,
-        authService: AuthService(apiClient: apiClient, tokenStorage: tokenStorage),
-        initialUser: initialUser,
+    return ValueListenableBuilder<String>(
+      valueListenable: AppLocale.current,
+      builder: (context, _, __) => MaterialApp(
+        title: 'SmartCharge Tanzania',
+        theme: AppTheme.lightTheme,
+        debugShowCheckedModeBanner: false,
+        home: RoleRouter(
+          apiClient: apiClient,
+          authService: AuthService(apiClient: apiClient, tokenStorage: tokenStorage),
+          initialUser: initialUser,
+        ),
       ),
     );
   }

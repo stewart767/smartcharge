@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/auth_user.dart';
 import '../services/auth_service.dart';
@@ -76,30 +77,33 @@ class _LoginScreenState extends State<LoginScreen> {
                         child: const Icon(Icons.bolt_rounded, color: AppTheme.navy950, size: 28),
                       ),
                       const SizedBox(width: 12),
-                      const Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'SMARTCHARGE',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.w900,
-                              letterSpacing: 1.2,
+                      const Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'SMARTCHARGE',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w900,
+                                letterSpacing: 1.2,
+                              ),
                             ),
-                          ),
-                          Text(
-                            'Tanzania EV Network',
-                            style: TextStyle(color: AppTheme.smartGreen, fontSize: 12, fontWeight: FontWeight.w600),
-                          ),
-                        ],
+                            Text(
+                              'Tanzania EV Network',
+                              style: TextStyle(color: AppTheme.smartGreen, fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
+                          ],
+                        ),
                       ),
+                      const LanguageTogglePill(darkSurface: true),
                     ],
                   ),
                   const SizedBox(height: 24),
-                  const Text(
-                    'Charge Smarter.\nRide Further.',
-                    style: TextStyle(
+                  Text(
+                    AppStrings.t('charge_smarter'),
+                    style: const TextStyle(
                       color: Colors.white,
                       fontSize: 28,
                       fontWeight: FontWeight.w800,
@@ -108,9 +112,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
                   const SizedBox(height: 8),
-                  const Text(
-                    'Sign in to access EV charging, battery swaps, or your Agent station wallet.',
-                    style: TextStyle(color: Colors.white60, fontSize: 13),
+                  Text(
+                    AppStrings.t('login_subtitle'),
+                    style: const TextStyle(color: Colors.white60, fontSize: 13),
                   ),
                 ],
               ),
