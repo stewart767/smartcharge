@@ -5,8 +5,8 @@ import {
     Users,
     UserCheck,
     Cpu,
-    Zap,
-    BatteryCharging,
+    MapPin,
+    FileCheck2,
     Wallet,
     ShieldCheck,
     LogOut,
@@ -36,12 +36,12 @@ interface AdminLayoutProps {
 }
 
 const navItems = [
-    { label: 'Overview', href: '/admin/dashboard', icon: LayoutDashboard, active: true },
+    { label: 'NOC Overview', href: '/admin/dashboard', icon: LayoutDashboard, active: true },
+    { label: 'Stations & Ports', href: '/admin/stations', icon: MapPin, active: true },
+    { label: 'EWURA Compliance', href: '/admin/compliance', icon: FileCheck2, active: true },
     { label: 'Agents', href: '/admin/agents', icon: UserCheck, active: true },
     { label: 'Customers', href: '/admin/customers', icon: Users, active: true },
     { label: 'Agent Boxes', href: '/admin/devices', icon: Cpu, active: true },
-    { label: 'Charging Sessions', href: '#', icon: Zap, active: false },
-    { label: 'Battery Swaps', href: '#', icon: BatteryCharging, active: false },
     { label: 'Financial Ledger', href: '/admin/finance', icon: Wallet, active: true },
     { label: 'Payments', href: '/admin/finance/payments', icon: Wallet, active: true },
 ];

@@ -7,6 +7,7 @@ import '../../shared/screens/notifications_screen.dart';
 import '../../shared/screens/profile_tab.dart';
 import 'customer_charging_screen.dart';
 import 'customer_history_screen.dart';
+import 'explore_stations_screen.dart';
 
 class CustomerShell extends StatefulWidget {
   final AuthUser user;
@@ -46,8 +47,9 @@ class _CustomerShellState extends State<CustomerShell> {
       CustomerChargingScreen(
         apiClient: widget.apiClient,
         user: widget.user,
-        onOpenReceipts: () => setState(() => _index = 1),
+        onOpenReceipts: () => setState(() => _index = 2),
       ),
+      ExploreStationsScreen(apiClient: widget.apiClient),
       CustomerHistoryScreen(apiClient: widget.apiClient),
       ProfileTab(
         user: widget.user,
@@ -80,6 +82,11 @@ class _CustomerShellState extends State<CustomerShell> {
             icon: Icons.bolt_outlined,
             activeIcon: Icons.bolt_rounded,
             label: AppStrings.t('charge'),
+          ),
+          const FloatingPillNavItem(
+            icon: Icons.explore_outlined,
+            activeIcon: Icons.explore_rounded,
+            label: 'Explore',
           ),
           FloatingPillNavItem(
             icon: Icons.receipt_long_outlined,

@@ -4,6 +4,7 @@ import '../../../core/i18n/app_strings.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/premium_widgets.dart';
+import '../../shared/screens/report_incident_screen.dart';
 
 class LiveChargingScreen extends StatefulWidget {
   final ApiClient apiClient;
@@ -73,6 +74,23 @@ class _LiveChargingScreenState extends State<LiveChargingScreen> {
     }
   }
 
+  Future<void> _stopCharging() async {
+    try {
+      await widget.apiClient.post('/charging/sessions/${widget.sessionUuid}/stop', {
+        'reason': 'customer_requested',
+      });
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Stop command sent to charging point.')),
+      );
+      _fetchStatus();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
+  }
+
   Future<void> _openReceipt() async {
     try {
       final res = await widget.apiClient.get('/customer/sessions/${widget.sessionUuid}/receipt');
@@ -121,9 +139,10 @@ class _LiveChargingScreenState extends State<LiveChargingScreen> {
     final targetKwh = double.tryParse('${_session?['target_kwh'] ?? widget.initialTargetKwh}') ?? 1.0;
     final actualKwh = double.tryParse('${_session?['actual_energy_kwh'] ?? '0'}') ?? 0.0;
     final amountTzs = '${_session?['quoted_amount_tzs'] ?? widget.initialAmountTzs}';
+    final powerKw = '${_session?['current_power_kw'] ?? '0.0'}';
     final progress = targetKwh > 0 ? (actualKwh / targetKwh).clamp(0.0, 1.0) : 0.0;
     final isCompleted = status == 'completed';
-    final isCharging = status == 'charging' || status == 'active';
+    final isCharging = status == 'charging' || status == 'active' || status == 'authorized';
 
     final headline = isCompleted
         ? AppStrings.t('charging_completed')
@@ -229,9 +248,9 @@ class _LiveChargingScreenState extends State<LiveChargingScreen> {
               // 3-column live telemetry cards
               Row(
                 children: [
-                  _darkMetric('Delivered', '${actualKwh.toStringAsFixed(2)} kWh'),
+                  _darkMetric('Power', '$powerKw kW'),
                   const SizedBox(width: 10),
-                  _darkMetric('Target', '${targetKwh.toStringAsFixed(1)} kWh'),
+                  _darkMetric('Delivered', '${actualKwh.toStringAsFixed(2)} kWh'),
                   const SizedBox(width: 10),
                   _darkMetric('Amount', 'TZS $amountTzs'),
                 ],
@@ -257,16 +276,49 @@ class _LiveChargingScreenState extends State<LiveChargingScreen> {
                   icon: const Icon(Icons.receipt_long_rounded),
                   label: Text(AppStrings.t('view_receipt')),
                 )
-              else
-                ElevatedButton.icon(
-                  onPressed: _loading ? null : _fetchStatus,
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.smartGreen,
-                    foregroundColor: AppTheme.navy950,
+              else ...[
+                if (isCharging) ...[
+                  ElevatedButton.icon(
+                    onPressed: _stopCharging,
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.redAccent,
+                      foregroundColor: Colors.white,
+                    ),
+                    icon: const Icon(Icons.stop_circle_outlined),
+                    label: const Text('Stop Charging'),
                   ),
-                  icon: const Icon(Icons.refresh_rounded),
-                  label: Text(_loading ? '...' : AppStrings.t('refresh_status')),
+                  const SizedBox(height: 10),
+                ],
+                Row(
+                  children: [
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        onPressed: _loading ? null : _fetchStatus,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.smartGreen,
+                          foregroundColor: AppTheme.navy950,
+                        ),
+                        icon: const Icon(Icons.refresh_rounded),
+                        label: Text(_loading ? '...' : AppStrings.t('refresh_status')),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    IconButton.outlined(
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => ReportIncidentScreen(
+                            apiClient: widget.apiClient,
+                            chargingSessionUuid: widget.sessionUuid,
+                          ),
+                        ),
+                      ),
+                      color: Colors.white70,
+                      icon: const Icon(Icons.report_problem_outlined),
+                      tooltip: 'Report Problem',
+                    ),
+                  ],
                 ),
+              ],
             ],
           ),
         ),

@@ -1,7 +1,20 @@
-import { Head, Link } from '@inertiajs/react';
-import AdminLayout from '@/Layouts/AdminLayout';
-import StatCard from '@/Components/StatCard';
-import StatusBadge from '@/Components/StatusBadge';
+import { Link } from '@inertiajs/react';
+import AdminLayout from '../../Layouts/AdminLayout';
+import StatCard from '../../Components/StatCard';
+import StatusBadge from '../../Components/StatusBadge';
+
+interface StationPoint {
+    uuid: string;
+    code: string;
+    name: string;
+    region: string;
+    latitude: number;
+    longitude: number;
+    compliance_status: string;
+    operational_status: string;
+    safety_status: string;
+    ports_count: number;
+}
 
 interface DashboardProps {
     stats: {
@@ -10,12 +23,28 @@ interface DashboardProps {
         pending_agents: number;
         total_customers: number;
         total_stations: number;
+        approved_stations: number;
+        operational_stations: number;
+        offline_stations: number;
+        total_charging_ports: number;
+        available_charging_ports: number;
         active_devices: number;
         offline_devices: number;
+        active_sessions: number;
+        completed_sessions: number;
+        total_energy_kwh: string;
+        total_batteries: number;
+        faulted_batteries: number;
+        today_revenue_tzs: string;
         total_company_revenue_tzs: string;
         total_agent_commission_tzs: string;
+        pending_escrow_tzs: string;
         pending_settlements_tzs: string;
+        open_incidents: number;
+        compliance_warnings: number;
+        network_uptime_pct: number;
     };
+    stationMapPoints: StationPoint[];
     recentAgents: Array<{
         uuid: string;
         agent_code: string;
@@ -33,137 +62,181 @@ interface DashboardProps {
         created_at: string;
     }>;
     revenueSplit: {
-        company: string;
-        agent: string;
+        company: number;
+        agent: number;
     };
 }
 
 export default function Dashboard({
     stats,
+    stationMapPoints,
     recentAgents,
     recentAuditLogs,
     revenueSplit,
 }: DashboardProps) {
     return (
-        <AdminLayout title="Operations & Financial Overview">
-            <Head title="Dashboard" />
-
-            {/* Revenue Split Banner */}
-            <div className="bg-navy-900 text-white rounded-xl p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <AdminLayout title="Network Operations Center (NOC)">
+            {/* Financial & EWURA Status Banner */}
+            <div className="bg-gradient-to-r from-navy-900 to-navy-800 rounded-xl p-5 text-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
-                    <div className="text-xs uppercase tracking-wider text-smart-500 font-semibold">
-                        Configured Revenue Sharing Model
+                    <div className="text-xs uppercase tracking-wider text-smart-400 font-semibold">
+                        SmartCharge Tanzania · EV Infrastructure & EWURA 2026 Compliance NOC
                     </div>
-                    <div className="mt-1 text-base font-medium">
-                        Company Net Share: <span className="font-bold text-smart-500">{revenueSplit.company}%</span>
-                        {' · '}
-                        Agent Gross Commission: <span className="font-bold text-white">{revenueSplit.agent}%</span>
+                    <div className="text-lg font-semibold mt-1">
+                        Revenue Allocation: {revenueSplit.company}% Company / {revenueSplit.agent}% Agent · Network Uptime: {stats.network_uptime_pct}%
                     </div>
                 </div>
-                <div className="text-xs text-slate-300">
-                    Phase 1 Foundation Active · Identity, RBAC & Agent Onboarding Ready
+                <div className="flex flex-wrap gap-2">
+                    <Link
+                        href="/admin/stations"
+                        className="px-3.5 py-2 rounded-lg bg-smart-500 text-navy-950 text-xs font-semibold hover:bg-smart-400"
+                    >
+                        Manage Stations
+                    </Link>
+                    <Link
+                        href="/admin/compliance"
+                        className="px-3.5 py-2 rounded-lg bg-white/10 text-white text-xs font-semibold hover:bg-white/20"
+                    >
+                        EWURA Compliance ({stats.compliance_warnings} warnings)
+                    </Link>
                 </div>
             </div>
 
-            {/* KPI Grid */}
+            {/* Primary Infrastructure KPIs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatCard
-                    label="Company Revenue (TZS)"
-                    value={`TZS ${stats.total_company_revenue_tzs}`}
-                    subtitle="42% platform allocation (Phase 3 ledger)"
+                    label="Stations (Approved / Total)"
+                    value={`${stats.approved_stations} / ${stats.total_stations}`}
+                    subtitle={`${stats.operational_stations} operational · ${stats.offline_stations} offline`}
                     accent="green"
                 />
                 <StatCard
-                    label="Active Agents"
-                    value={stats.active_agents}
-                    subtitle={`${stats.pending_agents} pending approval · ${stats.total_agents} total`}
+                    label="Charging Ports (Avail / Total)"
+                    value={`${stats.available_charging_ports} / ${stats.total_charging_ports}`}
+                    subtitle={`Boxes: ${stats.active_devices} online / ${stats.offline_devices} offline`}
                     accent="navy"
                 />
                 <StatCard
-                    label="Registered Customers"
-                    value={stats.total_customers}
-                    subtitle="Verified EV & Bajaj riders"
-                    accent="navy"
+                    label="Energy & Sessions"
+                    value={`${stats.total_energy_kwh} kWh`}
+                    subtitle={`${stats.active_sessions} active · ${stats.completed_sessions} completed`}
+                    accent="green"
                 />
                 <StatCard
-                    label="Agent Boxes Online"
-                    value={stats.active_devices}
-                    subtitle={`${stats.offline_devices} offline (Phase 2 IoT)`}
+                    label="Compliance & Incidents"
+                    value={`${stats.compliance_warnings} / ${stats.open_incidents}`}
+                    subtitle={`${stats.faulted_batteries} faulted of ${stats.total_batteries} batteries`}
                     accent="amber"
                 />
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Recent Agent Applications */}
-                <div className="lg:col-span-2 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-                    <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+            {/* Financial KPIs */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <StatCard
+                    label="Today's Revenue"
+                    value={`TZS ${stats.today_revenue_tzs}`}
+                    subtitle="Verified settlements today"
+                    accent="green"
+                />
+                <StatCard
+                    label={`Company Share (${revenueSplit.company}%)`}
+                    value={`TZS ${stats.total_company_revenue_tzs}`}
+                    subtitle="Ledger COMP-REV-001"
+                    accent="navy"
+                />
+                <StatCard
+                    label={`Agent Share (${revenueSplit.agent}%)`}
+                    value={`TZS ${stats.total_agent_commission_tzs}`}
+                    subtitle={`Escrow: TZS ${stats.pending_escrow_tzs}`}
+                    accent="green"
+                />
+                <StatCard
+                    label="Pending Settlements"
+                    value={`TZS ${stats.pending_settlements_tzs}`}
+                    subtitle={`${stats.pending_agents} pending agent approvals`}
+                    accent="amber"
+                />
+            </div>
+
+            {/* Live Station Map Overview */}
+            <div className="bg-white rounded-xl border border-slate-200 p-5">
+                <div className="flex items-center justify-between mb-4">
+                    <div>
+                        <h2 className="text-sm font-semibold text-navy-900">Live Charging Network Geo-Registry</h2>
+                        <p className="text-xs text-slate-500">
+                            Showing GPS-registered stations with EWURA compliance & safety state
+                        </p>
+                    </div>
+                    <Link href="/admin/stations" className="text-xs font-medium text-smart-600 hover:underline">
+                        View All Stations
+                    </Link>
+                </div>
+                {stationMapPoints.length === 0 ? (
+                    <div className="text-sm text-slate-500 py-6 text-center bg-slate-50 rounded-lg">
+                        No GPS-tagged stations registered yet. Register stations under Stations & Ports.
+                    </div>
+                ) : (
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                        {stationMapPoints.map((st) => (
+                            <div
+                                key={st.uuid}
+                                className="border border-slate-200 rounded-lg p-3.5 flex items-start justify-between gap-2"
+                            >
+                                <div>
+                                    <div className="text-sm font-semibold text-navy-900">{st.name}</div>
+                                    <div className="text-xs text-slate-500">
+                                        {st.code} · {st.region} · {st.ports_count} ports
+                                    </div>
+                                    <div className="text-[11px] font-mono text-slate-400 mt-1">
+                                        {st.latitude.toFixed(4)}, {st.longitude.toFixed(4)}
+                                    </div>
+                                </div>
+                                <div className="flex flex-col items-end gap-1">
+                                    <StatusBadge status={st.compliance_status} />
+                                    <span className="text-[11px] text-slate-500">{st.safety_status}</span>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                )}
+            </div>
+
+            {/* Recent Agents & Audit Trail */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="bg-white rounded-xl border border-slate-200 p-5">
+                    <div className="flex items-center justify-between mb-4">
                         <h2 className="text-sm font-semibold text-navy-900">Recent Agent Applications</h2>
-                        <Link
-                            href="/admin/agents"
-                            className="text-xs font-medium text-smart-600 hover:text-smart-700"
-                        >
-                            View all agents
+                        <Link href="/admin/agents" className="text-xs font-medium text-smart-600 hover:underline">
+                            Manage Agents
                         </Link>
                     </div>
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-left text-sm">
-                            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-                                <tr>
-                                    <th className="px-5 py-3 font-medium">Agent</th>
-                                    <th className="px-5 py-3 font-medium">Region</th>
-                                    <th className="px-5 py-3 font-medium">Status</th>
-                                    <th className="px-5 py-3 font-medium">Applied</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-slate-100">
-                                {recentAgents.length === 0 ? (
-                                    <tr>
-                                        <td colSpan={4} className="px-5 py-8 text-center text-slate-400 text-sm">
-                                            No agent applications yet.
-                                        </td>
-                                    </tr>
-                                ) : (
-                                    recentAgents.map((agent) => (
-                                        <tr key={agent.uuid} className="hover:bg-slate-50">
-                                            <td className="px-5 py-3.5">
-                                                <div className="font-medium text-navy-900">{agent.business_name}</div>
-                                                <div className="text-xs text-slate-500">
-                                                    {agent.agent_code} · {agent.owner_name} ({agent.phone})
-                                                </div>
-                                            </td>
-                                            <td className="px-5 py-3.5 text-slate-600">{agent.region}</td>
-                                            <td className="px-5 py-3.5">
-                                                <StatusBadge status={agent.status} />
-                                            </td>
-                                            <td className="px-5 py-3.5 text-xs text-slate-500">{agent.created_at}</td>
-                                        </tr>
-                                    ))
-                                )}
-                            </tbody>
-                        </table>
+                    <div className="divide-y divide-slate-100">
+                        {recentAgents.map((agent) => (
+                            <div key={agent.uuid} className="py-2.5 flex items-center justify-between">
+                                <div>
+                                    <div className="text-sm font-medium text-navy-900">{agent.business_name}</div>
+                                    <div className="text-xs text-slate-500">
+                                        {agent.owner_name} · {agent.region} · {agent.phone}
+                                    </div>
+                                </div>
+                                <StatusBadge status={agent.status} />
+                            </div>
+                        ))}
                     </div>
                 </div>
 
-                {/* Recent Audit Logs */}
-                <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-                    <div className="px-5 py-4 border-b border-slate-200">
-                        <h2 className="text-sm font-semibold text-navy-900">Security & Audit Feed</h2>
-                    </div>
+                <div className="bg-white rounded-xl border border-slate-200 p-5">
+                    <h2 className="text-sm font-semibold text-navy-900 mb-4">Recent Compliance & Audit Events</h2>
                     <div className="divide-y divide-slate-100">
-                        {recentAuditLogs.length === 0 ? (
-                            <div className="px-5 py-8 text-center text-slate-400 text-sm">
-                                No audit events recorded yet.
-                            </div>
-                        ) : (
-                            recentAuditLogs.map((log) => (
-                                <div key={log.uuid} className="px-5 py-3.5">
-                                    <div className="text-xs font-semibold text-navy-900">{log.event}</div>
-                                    <div className="text-xs text-slate-500 mt-0.5">
-                                        {log.actor} · {log.created_at}
-                                    </div>
+                        {recentAuditLogs.map((log) => (
+                            <div key={log.uuid} className="py-2.5 flex items-center justify-between text-xs">
+                                <div>
+                                    <span className="font-mono text-navy-900 font-medium">{log.event}</span>
+                                    <div className="text-slate-500">by {log.actor}</div>
                                 </div>
-                            ))
-                        )}
+                                <span className="text-slate-400">{log.created_at}</span>
+                            </div>
+                        ))}
                     </div>
                 </div>
             </div>

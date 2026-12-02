@@ -1,0 +1,18 @@
+# SmartCharge Tanzania — Tesla-Inspired Customer Experience Gap Analysis
+**Date:** 2026-12-02  
+**Reference:** Phase 8 Section 4 (Tesla-Inspired Customer Features) & Section 8 (Flutter Mobile App Redesign)
+
+---
+
+## Gap Analysis Matrix
+
+| Feature Area | Current State (Audit) | Classification | Phase 8 Implementation Plan |
+|---|---|---|---|
+| **4.1 Charging Station Discovery Map** | Hardcoded Dar es Salaam coords list inside `CustomerChargingScreen`; no map, no search, no filters, no directions | `PARTIALLY IMPLEMENTED` | Add dedicated `Explore` tab in Flutter with interactive station discovery map/view, real-time availability indicators, search (city/region/name), filters (available, AC/DC, standard/premium, battery swap, connector, price), and external map directions launcher; plus live station map in Admin NOC. |
+| **4.2 Station Details & Port-Level Availability** | No station detail screen; single `agent_box` status only | `NOT IMPLEMENTED` | Add `charging_ports` model with 8 EWURA/OCPP-aligned statuses (`available`, `preparing`, `reserved`, `charging`, `finishing`, `offline`, `faulted`, `maintenance`), separate station operating status, safety status, accessibility info, and last updated timestamp. |
+| **4.3 Charging Point QR Identification** | Raw QR string lookup on `agent_boxes`; no station approval or safety check | `PARTIALLY IMPLEMENTED` | Add `POST /api/v1/charging/qr/resolve` resolving station + port + agent box without exposing secrets; enforce station compliance approval, port safety status, availability, tariff display, and prevent cross-station/port tampering on initiate. |
+| **4.4 Live Charging Session Experience** | `LiveChargingScreen` polls every 5s showing circular kWh gauge and amount; no stop button, no power/elapsed telemetry, no problem report | `PARTIALLY IMPLEMENTED` | Upgrade `LiveChargingScreen` with Tesla-inspired dark/clean live telemetry card (kW power, kWh delivered, elapsed time, estimated cost, payment status, progress ring), secure backend-authorized `POST /api/v1/charging/sessions/{uuid}/stop`, support/report-problem action, and meter-based final reconciliation. |
+| **4.5 Charging History & Receipts** | Basic list + bottom-sheet receipt viewer; no filters, search, failed/disputed review, or resume active session | `PARTIALLY IMPLEMENTED` | Upgrade to `Activity` tab with Charging History, Battery Swaps, Payments, Receipts, Refunds; add date/station/status filters, active session resume, downloadable receipt view, and dispute/report trigger. |
+| **4.6 Payment Experience** | M-Pesa/Mixx/Airtel mobile money initiation + webhook; no cash or card modes | `PARTIALLY IMPLEMENTED` | Preserve existing mobile money adapters; add agent-assisted auditable Cash payment flow + Card payment interface (explicitly marked unavailable until gateway credentials integrated); display tariff before payment; enforce verified payment before charging. |
+| **4.7 Notifications** | In-app list + DB queue; no unread badge, no FCM token registration in Flutter, missing event triggers | `PARTIALLY IMPLEMENTED` | Expand notification triggers (charging started/stopped/completed, receipt ready, interrupted, refund, battery swap, device offline/fault, battery health, certificate expiry, safety incidents); add unread badge & FCM token registration hook in Flutter. |
+| **8.0 Mobile Navigation Redesign** | Customer has 3 tabs (`Charge`, `Receipts`, `Profile`); Agent has 3 tabs (`Earnings`, `Station`, `Profile`) | `PARTIALLY IMPLEMENTED` | Redesign Customer shell to 5 tabs (`Home`, `Explore`, `Charge`, `Activity`, `Profile`) and Agent shell to dedicated operational sections (`Overview`, `Stations`, `Batteries`, `Wallet`, `Profile`) with incident reporting and strict data isolation. |
