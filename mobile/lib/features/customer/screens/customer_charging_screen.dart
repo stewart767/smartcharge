@@ -46,8 +46,24 @@ class _CustomerChargingScreenState extends State<CustomerChargingScreen> {
       MaterialPageRoute(builder: (_) => const _QrScannerPage()),
     );
     if (scanned != null && scanned.isNotEmpty && mounted) {
-      setState(() => _qrController.text = scanned);
-      _openChargingSheet();
+      setState(() {
+        _qrController.text = scanned;
+        _statusMessage = null;
+      });
+      try {
+        final resolved = await widget.apiClient.post('/charging/qr/resolve', {'qr_code': scanned});
+        final data = (resolved['data'] as Map<String, dynamic>?) ?? {};
+        final canStart = data['can_start_charging'] == true;
+        final reasons = (data['blocking_reasons'] as List<dynamic>? ?? []).map((e) => e.toString()).toList();
+        if (!canStart && reasons.isNotEmpty && mounted) {
+          setState(() => _statusMessage = 'Station check failed: ${reasons.first}');
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(reasons.first)));
+          return;
+        }
+      } catch (_) {
+        // Fallback to manual/legacy QR payload if station registry check is unavailable
+      }
+      if (mounted) _openChargingSheet();
     }
   }
 

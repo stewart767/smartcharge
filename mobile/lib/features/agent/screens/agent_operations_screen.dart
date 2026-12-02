@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/premium_widgets.dart';
+import '../../shared/screens/report_incident_screen.dart';
 
 class AgentOperationsScreen extends StatefulWidget {
   final ApiClient apiClient;
@@ -66,6 +67,25 @@ class _AgentOperationsScreenState extends State<AgentOperationsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Subscription activated.')),
+        );
+      }
+      await _load();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.toString())));
+      }
+    }
+  }
+
+  Future<void> _confirmCashPayment(String sessionUuid, String reference) async {
+    try {
+      final res = await widget.apiClient.post('/payments/sessions/$sessionUuid/cash', {
+        'idempotency_key': 'agent-cash-$sessionUuid-${DateTime.now().millisecondsSinceEpoch}',
+        'notes': 'Agent-assisted cash payment confirmed via SmartCharge mobile',
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Cash receipt ${res['receipt_number'] ?? reference} confirmed. Charging authorized.')),
         );
       }
       await _load();
@@ -227,6 +247,16 @@ class _AgentOperationsScreenState extends State<AgentOperationsScreen> {
                   ),
                 )),
 
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => ReportIncidentScreen(apiClient: widget.apiClient),
+              ),
+            ),
+            icon: const Icon(Icons.report_problem_outlined),
+            label: const Text('Report Equipment / Safety Incident'),
+          ),
           const SizedBox(height: 18),
           const Text(
             'Recent Charging Activity',
@@ -253,7 +283,17 @@ class _AgentOperationsScreenState extends State<AgentOperationsScreen> {
                       '${s['customer_name'] ?? 'Customer'} · ${s['device_serial'] ?? ''}',
                       style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
                     ),
-                    trailing: StatusPill(status: '${s['status'] ?? 'pending'}'),
+                    trailing: s['status'] == 'pending_payment'
+                        ? ElevatedButton(
+                            onPressed: () => _confirmCashPayment('${s['uuid']}', '${s['reference']}'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: AppTheme.smartGreen,
+                              foregroundColor: AppTheme.navy950,
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                            ),
+                            child: const Text('Confirm Cash', style: TextStyle(fontSize: 11)),
+                          )
+                        : StatusPill(status: '${s['status'] ?? 'pending'}'),
                   ),
                 )),
         ],
