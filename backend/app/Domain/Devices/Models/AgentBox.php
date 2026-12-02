@@ -25,8 +25,12 @@ class AgentBox extends Model
         'hardware_model',
         'firmware_version',
         'protocol_version',
+        'supports_power_control',
+        'supports_offline_mode',
         'online_status',
         'charging_status',
+        'safety_status',
+        'current_power_limit_kw',
         'battery_status',
         'last_communication_at',
         'latitude',
@@ -43,6 +47,9 @@ class AgentBox extends Model
             'last_communication_at' => 'datetime',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
+            'current_power_limit_kw' => 'decimal:2',
+            'supports_power_control' => 'boolean',
+            'supports_offline_mode' => 'boolean',
             'is_active' => 'boolean',
         ];
     }
@@ -87,5 +94,18 @@ class AgentBox extends Model
     public function events(): HasMany
     {
         return $this->hasMany(DeviceEvent::class);
+    }
+
+    public function chargingPorts(): HasMany
+    {
+        return $this->hasMany(\App\Domain\Stations\Models\ChargingPort::class, 'agent_box_id');
+    }
+
+    public function isSafeForCharging(): bool
+    {
+        return $this->is_active
+            && ($this->safety_status ?? 'safe') === 'safe'
+            && $this->charging_status !== ChargingStatus::Fault
+            && $this->charging_status !== ChargingStatus::Locked;
     }
 }

@@ -22,6 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'user.type' => EnsureUserType::class,
             'device.auth' => \App\Http\Middleware\AuthenticateDevice::class,
+            'api.client' => \App\Http\Middleware\AuthenticateApiClient::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

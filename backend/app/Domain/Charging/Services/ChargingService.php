@@ -11,9 +11,12 @@ use App\Domain\Devices\Enums\CommandType;
 use App\Domain\Devices\Models\AgentBox;
 use App\Domain\Finance\Services\RevenueShareService;
 use App\Domain\Finance\Support\MoneyMath;
+use App\Domain\Identity\Models\User;
 use App\Domain\Payments\Enums\PaymentStatus;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Services\PaymentService;
+use App\Domain\Stations\Enums\PortStatus;
+use App\Domain\Stations\Models\ChargingPort;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -49,11 +52,38 @@ class ChargingService
         string $provider,
         string $phoneNumber,
         string $idempotencyKey,
+        ?ChargingPort $chargingPort = null,
     ): ChargingSession {
         if (! $agentBox->agent || ! $agentBox->agent->canOperateDevices()) {
             throw ValidationException::withMessages([
                 'device' => 'This Agent Box is not assigned to an approved active agent.',
             ]);
+        }
+
+        if (! $agentBox->isSafeForCharging()) {
+            throw ValidationException::withMessages([
+                'device' => 'This Agent Box is currently unsafe, faulted, or locked out.',
+            ]);
+        }
+
+        $station = $chargingPort?->station ?? $agentBox->station;
+        if ($station && ! $station->canAcceptPublicCharging()) {
+            throw ValidationException::withMessages([
+                'station' => 'This charging station is not EWURA compliance-approved or is currently unsafe/inactive.',
+            ]);
+        }
+
+        if ($chargingPort) {
+            if ($agentBox->station_id && $chargingPort->station_id !== $agentBox->station_id) {
+                throw ValidationException::withMessages([
+                    'charging_port' => 'Charging port does not belong to the scanned station/device.',
+                ]);
+            }
+            if (! $chargingPort->is_active || $chargingPort->safety_status !== 'safe') {
+                throw ValidationException::withMessages([
+                    'charging_port' => 'Charging port is inactive or locked out for safety.',
+                ]);
+            }
         }
 
         if (! in_array($serviceTier, ['standard_direct', 'premium_direct'], true)) {
@@ -67,6 +97,7 @@ class ChargingService
         return DB::transaction(function () use (
             $customer,
             $agentBox,
+            $chargingPort,
             $serviceTier,
             $quote,
             $provider,
@@ -77,6 +108,7 @@ class ChargingService
                 'customer_id' => $customer->id,
                 'agent_id' => $agentBox->agent_id,
                 'agent_box_id' => $agentBox->id,
+                'charging_port_id' => $chargingPort?->id,
                 'tariff_id' => $quote['tariff']->id,
                 'service_tier' => $serviceTier,
                 'target_kwh' => $quote['target_kwh'],
@@ -130,6 +162,44 @@ class ChargingService
                 paymentConfirmed: true,
             );
 
+            if ($session->chargingPort) {
+                $session->chargingPort->transitionStatus(PortStatus::Charging, "Session {$session->reference} authorized");
+            }
+
+            return $session->fresh();
+        });
+    }
+
+    public function stopSession(ChargingSession $session, User $actor, ?string $reason = 'customer_requested'): ChargingSession
+    {
+        if (! in_array($session->status, ['authorized', 'charging'], true)) {
+            throw ValidationException::withMessages([
+                'session' => 'Only an active or authorized charging session can be stopped.',
+            ]);
+        }
+
+        return DB::transaction(function () use ($session, $actor, $reason): ChargingSession {
+            $this->commandAction->execute(
+                agentBox: $session->agentBox,
+                commandType: CommandType::StopCharging,
+                payload: [
+                    'session_reference' => $session->reference,
+                    'reason' => $reason,
+                ],
+                actor: $actor,
+                paymentConfirmed: true,
+            );
+
+            $session->update([
+                'status' => 'stopping',
+                'stopped_by_user_id' => $actor->id,
+                'stop_reason' => $reason,
+            ]);
+
+            if ($session->chargingPort) {
+                $session->chargingPort->transitionStatus(PortStatus::Finishing, "Session {$session->reference} stopping");
+            }
+
             return $session->fresh();
         });
     }
@@ -159,10 +229,16 @@ class ChargingService
 
             $session->update([
                 'actual_energy_kwh' => $actualEnergyKwh,
+                'initial_meter_kwh' => $readingData['initial_meter_kwh'] ?? $session->initial_meter_kwh,
+                'final_meter_kwh' => $readingData['final_meter_kwh'] ?? $session->final_meter_kwh,
                 'actual_electricity_cost_tzs' => $electricityCost,
                 'status' => 'completed',
                 'ended_at' => now(),
             ]);
+
+            if ($session->chargingPort) {
+                $session->chargingPort->transitionStatus(PortStatus::Available, "Session {$session->reference} completed");
+            }
 
             $allocation = $this->revenueShareService->allocateDirectPayment(
                 agent: $session->agent,

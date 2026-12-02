@@ -5,10 +5,14 @@ use App\Http\Controllers\Api\V1\AuthController;
 use App\Http\Controllers\Api\V1\BatterySwapController;
 use App\Http\Controllers\Api\V1\ChargingController;
 use App\Http\Controllers\Api\V1\CustomerController;
+use App\Http\Controllers\Api\V1\DualModePaymentController;
+use App\Http\Controllers\Api\V1\IncidentController;
 use App\Http\Controllers\Api\V1\IoTController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\PaymentController;
 use App\Http\Controllers\Api\V1\PaymentWebhookController;
+use App\Http\Controllers\Api\V1\PublicStationApiController;
+use App\Http\Controllers\Api\V1\StationDiscoveryController;
 use App\Http\Controllers\Api\V1\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
@@ -74,11 +78,25 @@ Route::prefix('v1')->group(function (): void {
             Route::post('/notifications/read-all',   [NotificationController::class, 'markAllRead']);
         });
 
+    // ─── Station Discovery (Tesla-Inspired Customer Map & Details) ───────────
+    Route::prefix('stations')->middleware('auth:sanctum')->group(function (): void {
+        Route::get('/',                 [StationDiscoveryController::class, 'index']);
+        Route::get('/{station:uuid}',   [StationDiscoveryController::class, 'show']);
+    });
+
     // ─── Charging ────────────────────────────────────────────────────────────
     Route::prefix('charging')->middleware('auth:sanctum')->group(function (): void {
-        Route::post('/quote',                   [ChargingController::class, 'quote']);
-        Route::post('/initiate',               [ChargingController::class, 'initiate']);
-        Route::get('/sessions/{session:uuid}', [ChargingController::class, 'show']);
+        Route::post('/qr/resolve',                   [StationDiscoveryController::class, 'resolveQr']);
+        Route::post('/quote',                        [ChargingController::class, 'quote']);
+        Route::post('/initiate',                     [ChargingController::class, 'initiate']);
+        Route::get('/sessions/{session:uuid}',       [ChargingController::class, 'show']);
+        Route::post('/sessions/{session:uuid}/stop', [ChargingController::class, 'stop']);
+    });
+
+    // ─── Incidents & Customer Support (EWURA Section 5.7) ────────────────────
+    Route::prefix('incidents')->middleware('auth:sanctum')->group(function (): void {
+        Route::get('/',  [IncidentController::class, 'index']);
+        Route::post('/', [IncidentController::class, 'store']);
     });
 
     // ─── Battery Swaps ───────────────────────────────────────────────────────
@@ -92,8 +110,11 @@ Route::prefix('v1')->group(function (): void {
 
     // ─── Payments ────────────────────────────────────────────────────────────
     Route::prefix('payments')->middleware('auth:sanctum')->group(function (): void {
-        Route::post('/initiate',               [PaymentController::class, 'initiate']);
-        Route::get('/{payment:uuid}/status',   [PaymentController::class, 'status']);
+        Route::post('/initiate',                       [PaymentController::class, 'initiate']);
+        Route::get('/{payment:uuid}/status',           [PaymentController::class, 'status']);
+        Route::post('/sessions/{session:uuid}/cash',   [DualModePaymentController::class, 'confirmCash'])
+            ->middleware('user.type:agent');
+        Route::post('/sessions/{session:uuid}/card',   [DualModePaymentController::class, 'initiateCard']);
     });
 
     Route::post('/webhooks/payments/{provider}', [PaymentWebhookController::class, 'handle'])
@@ -113,5 +134,12 @@ Route::prefix('v1')->group(function (): void {
         Route::post('/telemetry',                          [IoTController::class, 'telemetry']);
         Route::post('/commands/{command:uuid}/ack',        [IoTController::class, 'acknowledgeCommand']);
         Route::post('/events',                             [IoTController::class, 'recordEvent']);
+        Route::post('/offline-sync',                       [IoTController::class, 'offlineSync']);
+    });
+
+    // ─── Public Interoperability API (EWURA Section 4.12.3) ──────────────────
+    Route::prefix('public')->middleware(['api.client'])->group(function (): void {
+        Route::get('/stations',                 [PublicStationApiController::class, 'stations']);
+        Route::get('/stations/{station:uuid}',  [PublicStationApiController::class, 'station']);
     });
 });

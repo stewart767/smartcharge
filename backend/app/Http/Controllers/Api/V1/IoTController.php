@@ -8,6 +8,7 @@ use App\Domain\Devices\Actions\RecordDeviceHeartbeatAction;
 use App\Domain\Devices\Models\AgentBox;
 use App\Domain\Devices\Models\DeviceCommand;
 use App\Domain\Devices\Models\DeviceEvent;
+use App\Domain\Devices\Services\OfflineSyncService;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -124,5 +125,26 @@ class IoTController extends Controller
         return response()->json([
             'event_uuid' => $event->uuid,
         ], 201);
+    }
+
+    public function offlineSync(Request $request, OfflineSyncService $syncService): JsonResponse
+    {
+        /** @var AgentBox $agentBox */
+        $agentBox = $request->attributes->get('agent_box');
+
+        $validated = $request->validate([
+            'events' => ['required', 'array', 'min:1', 'max:100'],
+            'events.*.local_event_id' => ['required', 'string', 'max:120'],
+            'events.*.event_type' => ['required', 'in:session_start,meter_snapshot,session_end'],
+            'events.*.energy_kwh' => ['required', 'numeric'],
+            'events.*.meter_start_kwh' => ['nullable', 'numeric'],
+            'events.*.meter_end_kwh' => ['nullable', 'numeric'],
+            'events.*.signature' => ['nullable', 'string', 'max:255'],
+            'events.*.occurred_at' => ['required', 'date'],
+        ]);
+
+        $summary = $syncService->syncEvents($agentBox, $validated['events']);
+
+        return response()->json($summary, 200);
     }
 }

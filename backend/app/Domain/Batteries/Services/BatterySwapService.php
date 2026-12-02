@@ -40,6 +40,12 @@ class BatterySwapService
             ]);
         }
 
+        if (! $issuedBattery->isSafeForSwap()) {
+            throw ValidationException::withMessages([
+                'issued_battery' => 'Selected battery failed safety/health checks and cannot be issued for swapping.',
+            ]);
+        }
+
         $normalizedAmount = MoneyMath::normalize($amountTzs);
 
         return DB::transaction(function () use (
@@ -54,9 +60,14 @@ class BatterySwapService
             $swap = BatterySwap::create([
                 'customer_id' => $customer->id,
                 'agent_id' => $issuedBattery->agent_id,
+                'station_id' => $issuedBattery->station_id,
                 'issued_battery_id' => $issuedBattery->id,
                 'returned_battery_id' => $returnedBattery?->id,
                 'amount_tzs' => $normalizedAmount,
+                'issued_soc_pct' => $issuedBattery->state_of_charge_pct,
+                'issued_soh_pct' => $issuedBattery->health_pct,
+                'returned_soc_pct' => $returnedBattery?->state_of_charge_pct,
+                'returned_soh_pct' => $returnedBattery?->health_pct,
                 'status' => 'pending_payment',
             ]);
 

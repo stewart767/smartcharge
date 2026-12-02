@@ -19,16 +19,22 @@ class ChargingSession extends Model
         'customer_id',
         'agent_id',
         'agent_box_id',
+        'charging_port_id',
+        'meter_device_id',
         'tariff_id',
         'payment_id',
         'service_tier',
         'target_kwh',
         'quoted_amount_tzs',
         'actual_energy_kwh',
+        'initial_meter_kwh',
+        'final_meter_kwh',
         'actual_electricity_cost_tzs',
         'status',
         'started_at',
         'ended_at',
+        'stopped_by_user_id',
+        'stop_reason',
     ];
 
     protected function casts(): array
@@ -37,6 +43,8 @@ class ChargingSession extends Model
             'target_kwh' => 'decimal:4',
             'quoted_amount_tzs' => 'decimal:2',
             'actual_energy_kwh' => 'decimal:4',
+            'initial_meter_kwh' => 'decimal:4',
+            'final_meter_kwh' => 'decimal:4',
             'actual_electricity_cost_tzs' => 'decimal:2',
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
@@ -68,6 +76,16 @@ class ChargingSession extends Model
     public function agentBox(): BelongsTo
     {
         return $this->belongsTo(AgentBox::class);
+    }
+
+    public function chargingPort(): BelongsTo
+    {
+        return $this->belongsTo(\App\Domain\Stations\Models\ChargingPort::class, 'charging_port_id');
+    }
+
+    public function meterDevice(): BelongsTo
+    {
+        return $this->belongsTo(\App\Domain\Metering\Models\MeterDevice::class, 'meter_device_id');
     }
 
     public function tariff(): BelongsTo
