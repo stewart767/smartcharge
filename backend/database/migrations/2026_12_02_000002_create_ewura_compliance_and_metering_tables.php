@@ -25,8 +25,8 @@ return new class extends Migration
             $table->boolean('is_mandatory')->default(true);
             $table->timestamps();
 
-            $table->index(['station_id', 'document_type']);
-            $table->index(['verification_status', 'expiry_date']);
+            $table->index(['station_id', 'document_type'], 'scd_station_type_idx');
+            $table->index(['verification_status', 'expiry_date'], 'scd_status_expiry_idx');
         });
 
         Schema::create('station_inspections', function (Blueprint $table) {
@@ -68,7 +68,7 @@ return new class extends Migration
             $table->timestamp('verified_at')->nullable();
             $table->timestamps();
 
-            $table->index(['station_id', 'verification_status']);
+            $table->index(['station_id', 'verification_status'], 'wfq_station_status_idx');
             $table->index('expiry_date');
         });
 
@@ -133,7 +133,7 @@ return new class extends Migration
             $table->timestamp('created_at')->useCurrent();
 
             $table->index(['meter_device_id', 'recorded_at']);
-            $table->index(['charging_session_id', 'reading_type']);
+            $table->index(['charging_session_id', 'reading_type'], 'mr_session_type_idx');
         });
     }
 

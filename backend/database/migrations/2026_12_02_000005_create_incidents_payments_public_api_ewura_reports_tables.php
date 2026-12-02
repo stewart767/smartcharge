@@ -50,7 +50,7 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->index(['agent_id', 'reconciliation_status']);
+            $table->index(['agent_id', 'reconciliation_status'], 'cpt_agent_recon_idx');
         });
 
         Schema::create('card_payment_transactions', function (Blueprint $table) {

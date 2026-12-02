@@ -122,7 +122,7 @@ return new class extends Migration
             $table->timestamp('verified_at')->nullable();
             $table->timestamps();
 
-            $table->index(['station_id', 'verification_status']);
+            $table->index(['station_id', 'verification_status'], 'rc_station_status_idx');
         });
 
         Schema::create('battery_disposals', function (Blueprint $table) {

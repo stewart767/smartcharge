@@ -80,7 +80,7 @@ return new class extends Migration
             $table->text('notes')->nullable();
             $table->timestamps();
 
-            $table->index(['agent_box_id', 'reconciliation_status']);
+            $table->index(['agent_box_id', 'reconciliation_status'], 'ose_box_recon_idx');
         });
     }
 
