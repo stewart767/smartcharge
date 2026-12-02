@@ -4,6 +4,8 @@ namespace App\Domain\Agents\Actions;
 
 use App\Domain\Agents\Enums\AgentStatus;
 use App\Domain\Agents\Models\Agent;
+use App\Domain\Agents\Models\AgentStation;
+use App\Domain\Stations\Enums\ComplianceStatus;
 use App\Domain\Identity\Enums\UserStatus;
 use App\Domain\Identity\Enums\UserType;
 use App\Domain\Identity\Models\Role;
@@ -55,6 +57,25 @@ class RegisterAgentAction
                 'district' => $data['district'] ?? null,
                 'ward' => $data['ward'] ?? null,
                 'status' => AgentStatus::Pending,
+            ]);
+
+            AgentStation::create([
+                'agent_id' => $agent->id,
+                'name' => $agent->business_name,
+                'station_owner' => $user->name,
+                'cpo_name' => $agent->business_name,
+                'region' => $agent->region,
+                'district' => $agent->district,
+                'ward' => $agent->ward,
+                'address' => $data['address'] ?? $agent->region,
+                'contact_phone' => $user->phone,
+                'contact_email' => $user->email,
+                'station_category' => 'public_charging',
+                'is_public' => true,
+                'operational_status' => 'inactive',
+                'compliance_status' => ComplianceStatus::Draft,
+                'safety_status' => 'safe',
+                'is_active' => true,
             ]);
 
             $otp = $this->otpService->generate($user->phone, 'phone_verification', $user);

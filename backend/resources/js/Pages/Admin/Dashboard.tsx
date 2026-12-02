@@ -102,20 +102,41 @@ export default function Dashboard({
                 </div>
             </div>
 
-            {/* Primary Infrastructure KPIs */}
+            {/* Network Users & Infrastructure KPIs */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <StatCard
-                    label="Stations (Approved / Total)"
-                    value={`${stats.approved_stations} / ${stats.total_stations}`}
-                    subtitle={`${stats.operational_stations} operational · ${stats.offline_stations} offline`}
-                    accent="green"
-                />
+                <Link href="/admin/customers" className="block hover:opacity-95 transition-opacity">
+                    <StatCard
+                        label="Registered Customers"
+                        value={String(stats.total_customers)}
+                        subtitle="View all EV riders →"
+                        accent="green"
+                    />
+                </Link>
+                <Link href="/admin/agents" className="block hover:opacity-95 transition-opacity">
+                    <StatCard
+                        label="Station Agents (Active / Total)"
+                        value={`${stats.active_agents} / ${stats.total_agents}`}
+                        subtitle={`${stats.pending_agents} pending approval →`}
+                        accent="amber"
+                    />
+                </Link>
+                <Link href="/admin/stations" className="block hover:opacity-95 transition-opacity">
+                    <StatCard
+                        label="Stations (Approved / Total)"
+                        value={`${stats.approved_stations} / ${stats.total_stations}`}
+                        subtitle={`${stats.operational_stations} operational · ${stats.offline_stations} inactive`}
+                        accent="green"
+                    />
+                </Link>
                 <StatCard
                     label="Charging Ports (Avail / Total)"
                     value={`${stats.available_charging_ports} / ${stats.total_charging_ports}`}
                     subtitle={`Boxes: ${stats.active_devices} online / ${stats.offline_devices} offline`}
                     accent="navy"
                 />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatCard
                     label="Energy & Sessions"
                     value={`${stats.total_energy_kwh} kWh`}
@@ -128,10 +149,6 @@ export default function Dashboard({
                     subtitle={`${stats.faulted_batteries} faulted of ${stats.total_batteries} batteries`}
                     accent="amber"
                 />
-            </div>
-
-            {/* Financial KPIs */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <StatCard
                     label="Today's Revenue"
                     value={`TZS ${stats.today_revenue_tzs}`}
@@ -139,22 +156,10 @@ export default function Dashboard({
                     accent="green"
                 />
                 <StatCard
-                    label={`Company Share (${revenueSplit.company}%)`}
+                    label={`Company / Agent (${revenueSplit.company}/${revenueSplit.agent})`}
                     value={`TZS ${stats.total_company_revenue_tzs}`}
-                    subtitle="Ledger COMP-REV-001"
+                    subtitle={`Agent: TZS ${stats.total_agent_commission_tzs} · Escrow: ${stats.pending_escrow_tzs}`}
                     accent="navy"
-                />
-                <StatCard
-                    label={`Agent Share (${revenueSplit.agent}%)`}
-                    value={`TZS ${stats.total_agent_commission_tzs}`}
-                    subtitle={`Escrow: TZS ${stats.pending_escrow_tzs}`}
-                    accent="green"
-                />
-                <StatCard
-                    label="Pending Settlements"
-                    value={`TZS ${stats.pending_settlements_tzs}`}
-                    subtitle={`${stats.pending_agents} pending agent approvals`}
-                    accent="amber"
                 />
             </div>
 
