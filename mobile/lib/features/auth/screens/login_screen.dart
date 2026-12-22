@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/config/app_config.dart';
 import '../../../core/i18n/app_strings.dart';
 import '../../../core/theme/app_theme.dart';
 import '../models/auth_user.dart';
@@ -53,6 +54,52 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _error = e.toString());
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _openServerSettings() async {
+    final ctrl = TextEditingController(text: AppConfig.apiBaseUrl);
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('API Server URL'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              'Update this if your PC Wi-Fi IP changes (e.g. http://192.168.1.145:8010/api/v1).',
+              style: TextStyle(fontSize: 12, color: Colors.black54),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: ctrl,
+              keyboardType: TextInputType.url,
+              decoration: const InputDecoration(
+                labelText: 'Server Base URL',
+                border: OutlineInputBorder(),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: const Text('Cancel')),
+          ElevatedButton(
+            onPressed: () async {
+              await AppConfig.setApiBaseUrl(ctrl.text);
+              if (ctx.mounted) Navigator.of(ctx).pop(true);
+            },
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (saved == true && mounted) {
+      setState(() => _error = null);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Server updated: ${AppConfig.apiBaseUrl}')),
+      );
     }
   }
 
@@ -123,6 +170,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         const LanguageTogglePill(darkSurface: true),
+                        const SizedBox(width: 6),
+                        IconButton(
+                          onPressed: _openServerSettings,
+                          icon: const Icon(Icons.settings_ethernet_rounded, color: Colors.white70, size: 22),
+                          tooltip: 'Server URL Settings',
+                        ),
                       ],
                     ),
                     const SizedBox(height: 26),

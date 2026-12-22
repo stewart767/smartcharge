@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'core/config/app_config.dart';
 import 'core/i18n/app_strings.dart';
 import 'core/network/api_client.dart';
 import 'core/storage/token_storage.dart';
@@ -12,6 +13,7 @@ import 'features/customer/screens/customer_shell.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppLocale.load();
+  await AppConfig.load();
   runApp(SmartChargeApp());
 }
 
