@@ -41,21 +41,34 @@ class ApiClient extends Model
         });
     }
 
-    public static function issueKey(string $name, string $organization, ?User $createdBy = null, int $rateLimit = 60): array
-    {
-        $plainKey = 'sc_pub_'.Str::random(40);
+    public static function issueKey(
+        string $name,
+        string $organization,
+        ?User $createdBy = null,
+        int $rateLimit = 60,
+        array $scopes = ['stations:read', 'availability:read', 'pricing:read'],
+        string $prefix = 'sc_pub_',
+    ): array {
+        $plainKey = $prefix.Str::random(40);
         $client = self::create([
             'name' => $name,
             'organization' => $organization,
             'api_key_hash' => hash('sha256', $plainKey),
             'api_key_prefix' => substr($plainKey, 0, 12),
-            'scopes' => ['stations:read', 'availability:read', 'pricing:read'],
+            'scopes' => array_values(array_unique($scopes)),
             'rate_limit_per_minute' => $rateLimit,
             'is_active' => true,
             'created_by' => $createdBy?->id,
         ]);
 
         return ['client' => $client, 'plain_api_key' => $plainKey];
+    }
+
+    public function hasScope(string $scope): bool
+    {
+        $scopes = $this->scopes ?? [];
+
+        return in_array('*', $scopes, true) || in_array($scope, $scopes, true);
     }
 
     public function requestLogs(): HasMany

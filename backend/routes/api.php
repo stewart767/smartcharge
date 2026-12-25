@@ -142,4 +142,7 @@ Route::prefix('v1')->group(function (): void {
         Route::get('/stations',                 [PublicStationApiController::class, 'stations']);
         Route::get('/stations/{station:uuid}',  [PublicStationApiController::class, 'station']);
     });
+
+    // ─── Partner & External System Integration API (Scoped X-Api-Key) ────────
+    require __DIR__.'/integrations.php';
 });

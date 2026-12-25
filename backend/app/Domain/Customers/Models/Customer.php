@@ -42,4 +42,9 @@ class Customer extends Model
     {
         return $this->hasMany(CustomerVehicle::class);
     }
+
+    public function chargingSessions(): HasMany
+    {
+        return $this->hasMany(\App\Domain\Charging\Models\ChargingSession::class);
+    }
 }

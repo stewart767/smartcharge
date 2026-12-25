@@ -1,0 +1,119 @@
+openapi: 3.0.3
+info:
+  title: SmartCharge Tanzania — Partner & System Integration API
+  version: 1.0.0
+  description: >
+    Authorized system-to-system REST API for integrating external platforms with SmartCharge Tanzania
+    to read Agent information, Client (Customer) information, Stations, and Charging Sessions.
+    Protected by SHA-256 hashed X-Api-Key authentication, explicit per-endpoint scopes, rate limiting,
+    and full audit logging.
+servers:
+  - url: http://127.0.0.1:8010/api/v1
+    description: Local Development Server
+  - url: https://api.smartcharge.co.tz/api/v1
+    description: Production API Server
+security:
+  - ApiKeyAuth: []
+components:
+  securitySchemes:
+    ApiKeyAuth:
+      type: apiKey
+      in: header
+      name: X-Api-Key
+      description: Scoped integration API key issued via `php artisan api-client:issue`
+paths:
+  /integrations/agents:
+    get:
+      summary: List Agents (requires scope `agents:read`)
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, approved, active, rejected, suspended, inactive] }
+        - name: region
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: updated_since
+          in: query
+          schema: { type: string, format: date-time }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200': { description: Paginated list of agents }
+        '401': { description: Missing or invalid X-Api-Key }
+        '403': { description: API key missing `agents:read` scope }
+  /integrations/agents/{uuid}:
+    get:
+      summary: Get single Agent with stations, devices, and wallet summary (requires scope `agents:read`)
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Agent detail record }
+        '404': { description: Agent not found }
+  /integrations/clients:
+    get:
+      summary: List Clients / Customers (requires scope `clients:read`)
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: q
+          in: query
+          schema: { type: string }
+        - name: updated_since
+          in: query
+          schema: { type: string, format: date-time }
+        - name: per_page
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 25 }
+      responses:
+        '200': { description: Paginated list of clients }
+        '401': { description: Missing or invalid X-Api-Key }
+        '403': { description: API key missing `clients:read` scope }
+  /integrations/clients/{uuid}:
+    get:
+      summary: Get single Client with vehicles and recent charging sessions (requires scope `clients:read`)
+      parameters:
+        - name: uuid
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Client detail record }
+        '404': { description: Client not found }
+  /integrations/stations:
+    get:
+      summary: List Charging Stations (requires scope `stations:read`)
+      parameters:
+        - name: region
+          in: query
+          schema: { type: string }
+        - name: compliance_status
+          in: query
+          schema: { type: string }
+        - name: per_page
+          in: query
+          schema: { type: integer, default: 25 }
+      responses:
+        '200': { description: Paginated list of charging stations }
+  /integrations/sessions:
+    get:
+      summary: List Charging Sessions (requires scope `sessions:read`)
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: updated_since
+          in: query
+          schema: { type: string, format: date-time }
+        - name: per_page
+          in: query
+          schema: { type: integer, default: 25 }
+      responses:
+        '200': { description: Paginated list of charging sessions }

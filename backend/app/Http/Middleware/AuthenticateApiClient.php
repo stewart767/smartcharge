@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class AuthenticateApiClient
 {
-    public function handle(Request $request, Closure $next): Response
+    public function handle(Request $request, Closure $next, ?string $requiredScope = null): Response
     {
         $start = microtime(true);
         $rawKey = $request->header('X-Api-Key');
@@ -26,6 +26,15 @@ class AuthenticateApiClient
 
         if (! $client) {
             return response()->json(['message' => 'Invalid or inactive API key.'], 401);
+        }
+
+        if ($requiredScope !== null && ! $client->hasScope($requiredScope)) {
+            $response = response()->json([
+                'message' => "API key lacks required scope: {$requiredScope}.",
+            ], 403);
+            $this->logRequest($client, $request, $response, $start);
+
+            return $response;
         }
 
         $rateKey = 'public-api:'.$client->id;
