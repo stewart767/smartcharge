@@ -18,14 +18,14 @@ export default function Login() {
             <Head title="Admin Sign In" />
             <div className="min-h-screen bg-navy-950 flex items-center justify-center px-4">
                 <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-slate-200 p-8">
-                    <div className="flex items-center gap-3 mb-6">
-                        <div className="w-10 h-10 rounded-xl bg-smart-500 flex items-center justify-center font-bold text-navy-950 text-lg">
-                            SC
-                        </div>
-                        <div>
-                            <h1 className="text-xl font-bold text-navy-900">SmartCharge Tanzania</h1>
-                            <p className="text-xs text-slate-500">Enterprise Administration Console</p>
-                        </div>
+                    <div className="flex flex-col items-center text-center mb-6">
+                        <img
+                            src="/images/logo.png"
+                            alt="YaoYao Smart Charge"
+                            className="h-24 w-auto object-contain mb-3"
+                        />
+                        <h1 className="text-xl font-bold text-navy-900">YaoYao Smart Charge</h1>
+                        <p className="text-xs text-slate-500">Enterprise Administration Console</p>
                     </div>
 
                     <form onSubmit={submit} className="space-y-4">

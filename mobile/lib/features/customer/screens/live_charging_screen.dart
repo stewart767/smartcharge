@@ -110,7 +110,7 @@ class _LiveChargingScreenState extends State<LiveChargingScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               const Text(
-                'SmartCharge Receipt',
+                'YaoYao Smart Charge Receipt',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
               ),
               const Divider(height: 24),

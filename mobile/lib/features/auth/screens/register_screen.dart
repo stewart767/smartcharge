@@ -198,7 +198,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       child: Text(
                         inOtpStep
                             ? 'Enter the 6-digit code sent to ${_createdUser!.phone}'
-                            : 'Join SmartCharge Tanzania as an EV Rider or Station Agent.',
+                            : 'Join YaoYao Smart Charge as an EV Rider or Station Agent.',
                         style: const TextStyle(color: Colors.white70, fontSize: 13),
                       ),
                     ),

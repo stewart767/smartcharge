@@ -67,7 +67,7 @@ class _CustomerShellState extends State<CustomerShell> {
           children: [
             GreetingHeader(
               name: widget.user.name,
-              roleBadge: 'SmartCharge Customer',
+              roleBadge: 'YaoYao Smart Charge Customer',
               onNotificationsTap: _openNotifications,
             ),
             Expanded(child: pages[_index]),

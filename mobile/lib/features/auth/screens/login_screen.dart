@@ -68,7 +68,7 @@ class _LoginScreenState extends State<LoginScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Update this if your PC Wi-Fi IP changes (e.g. http://192.168.1.145:8010/api/v1).',
+              'Override the API server URL if needed (default: https://smartcharge.yaoyao.co.tz/api/v1).',
               style: TextStyle(fontSize: 12, color: Colors.black54),
             ),
             const SizedBox(height: 12),
@@ -129,10 +129,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     Row(
                       children: [
                         Container(
-                          width: 46,
-                          height: 46,
+                          width: 52,
+                          height: 52,
+                          padding: const EdgeInsets.all(4),
                           decoration: BoxDecoration(
-                            color: AppTheme.smartGreen,
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(15),
                             boxShadow: [
                               BoxShadow(
@@ -142,7 +143,18 @@ class _LoginScreenState extends State<LoginScreen> {
                               ),
                             ],
                           ),
-                          child: const Icon(Icons.bolt_rounded, color: AppTheme.navy950, size: 28),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(11),
+                            child: Image.asset(
+                              'assets/images/icon.png',
+                              fit: BoxFit.contain,
+                              errorBuilder: (_, __, ___) => const Icon(
+                                Icons.bolt_rounded,
+                                color: AppTheme.navy950,
+                                size: 28,
+                              ),
+                            ),
+                          ),
                         ),
                         const SizedBox(width: 12),
                         const Expanded(
@@ -150,16 +162,16 @@ class _LoginScreenState extends State<LoginScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'SMARTCHARGE',
+                                'YaoYao Smart Charge',
                                 style: TextStyle(
                                   color: Colors.white,
-                                  fontSize: 20,
+                                  fontSize: 18,
                                   fontWeight: FontWeight.w900,
-                                  letterSpacing: 1.2,
+                                  letterSpacing: 0.3,
                                 ),
                               ),
                               Text(
-                                'Tanzania EV Network',
+                                'Charge Smart, Drive Green',
                                 style: TextStyle(
                                   color: AppTheme.smartGreen,
                                   fontSize: 12,

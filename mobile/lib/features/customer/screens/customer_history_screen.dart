@@ -86,7 +86,7 @@ class _CustomerHistoryScreenState extends State<CustomerHistoryScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'SmartCharge Receipt',
+                        'YaoYao Smart Charge Receipt',
                         style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800, color: AppTheme.textPrimary),
                       ),
                       Text(

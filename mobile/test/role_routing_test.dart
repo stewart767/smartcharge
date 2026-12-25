@@ -15,8 +15,8 @@ void main() {
     await tester.pumpWidget(SmartChargeApp(initialUser: customer));
     await tester.pump();
 
-    expect(find.text('SmartCharge Customer'), findsOneWidget);
-    expect(find.text('SmartCharge Agent'), findsNothing);
+    expect(find.text('YaoYao Smart Charge Customer'), findsOneWidget);
+    expect(find.text('YaoYao Smart Charge Agent'), findsNothing);
   });
 
   testWidgets('routes agent role to AgentShell', (tester) async {
@@ -31,7 +31,7 @@ void main() {
     await tester.pumpWidget(SmartChargeApp(initialUser: agent));
     await tester.pump();
 
-    expect(find.text('SmartCharge Agent'), findsOneWidget);
-    expect(find.text('SmartCharge Customer'), findsNothing);
+    expect(find.text('YaoYao Smart Charge Agent'), findsOneWidget);
+    expect(find.text('YaoYao Smart Charge Customer'), findsNothing);
   });
 }

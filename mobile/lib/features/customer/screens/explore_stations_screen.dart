@@ -98,7 +98,7 @@ class _ExploreStationsScreenState extends State<ExploreStationsScreen> {
                   children: [
                     Expanded(
                       child: Text(
-                        '${detail['name'] ?? 'SmartCharge Station'}',
+                        '${detail['name'] ?? 'YaoYao Smart Charge Station'}',
                         style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800),
                       ),
                     ),
@@ -112,7 +112,7 @@ class _ExploreStationsScreenState extends State<ExploreStationsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Operator: ${detail['operator_name'] ?? 'SmartCharge Tanzania'} · Safety: ${detail['safety_status'] ?? 'safe'}',
+                  'Operator: ${detail['operator_name'] ?? 'YaoYao Smart Charge'} · Safety: ${detail['safety_status'] ?? 'safe'}',
                   style: const TextStyle(fontSize: 12, color: Colors.black87),
                 ),
                 const Divider(height: 24),

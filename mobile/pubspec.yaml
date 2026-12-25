@@ -1,5 +1,5 @@
 name: smartcharge_mobile
-description: SmartCharge Tanzania unified mobile application for EV customers and local agents.
+description: YaoYao Smart Charge unified mobile application for EV customers and local agents.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -22,3 +22,5 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/images/

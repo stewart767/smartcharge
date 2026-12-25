@@ -61,7 +61,7 @@ class _AgentShellState extends State<AgentShell> {
           children: [
             GreetingHeader(
               name: widget.user.name,
-              roleBadge: 'SmartCharge Agent',
+              roleBadge: 'YaoYao Smart Charge Agent',
               onNotificationsTap: _openNotifications,
             ),
             Expanded(child: pages[_index]),

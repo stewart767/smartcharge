@@ -41,7 +41,7 @@ git pull origin master
 ---
 
 ## 3. Point Your Domain Document Root to `backend/public`
-1. In cPanel, open **Domains** → find your domain or subdomain (e.g. `api.smartcharge.co.tz` or `smartcharge.co.tz`).
+1. In cPanel, open **Domains** → find `smartcharge.yaoyao.co.tz`.
 2. Click **Manage** → set **Document Root** to:
    ```text
    /home/<CPANEL_USER>/repositories/smartcharge/backend/public
@@ -59,10 +59,10 @@ nano .env
 ```
 Update these values in `.env`:
 ```env
-APP_NAME="SmartCharge Tanzania"
+APP_NAME="YaoYao Smart Charge"
 APP_ENV=production
 APP_DEBUG=false
-APP_URL=https://your-domain.co.tz
+APP_URL=https://smartcharge.yaoyao.co.tz
 
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -109,6 +109,6 @@ In cPanel → **Cron Jobs**, add a cron running **Once Per Minute (`* * * * *`)*
 ---
 
 ## 7. Verify Live Deployment
-- Health API: `https://your-domain.co.tz/api/v1/health`
-- Admin NOC Login: `https://your-domain.co.tz/login`
-- Mobile APK: Tap the **Server URL** icon on the Login screen and enter `https://your-domain.co.tz/api/v1`.
+- Health API: `https://smartcharge.yaoyao.co.tz/api/v1/health`
+- Admin NOC Login: `https://smartcharge.yaoyao.co.tz/login`
+- Mobile APK: Defaults to `https://smartcharge.yaoyao.co.tz/api/v1` (or tap the **Server URL** icon on the Login screen to override).

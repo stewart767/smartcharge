@@ -70,7 +70,7 @@ void main() {
     await tester.tap(find.textContaining('CHG-TEST001'));
     await tester.pumpAndSettle();
 
-    expect(find.text('SmartCharge Receipt'), findsOneWidget);
+    expect(find.text('YaoYao Smart Charge Receipt'), findsOneWidget);
     expect(find.text('SCPAY-001'), findsOneWidget);
   });
 

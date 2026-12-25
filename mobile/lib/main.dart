@@ -35,7 +35,7 @@ class SmartChargeApp extends StatelessWidget {
     return ValueListenableBuilder<String>(
       valueListenable: AppLocale.current,
       builder: (context, _, __) => MaterialApp(
-        title: 'SmartCharge Tanzania',
+        title: 'YaoYao Smart Charge',
         theme: AppTheme.lightTheme,
         debugShowCheckedModeBanner: false,
         home: RoleRouter(

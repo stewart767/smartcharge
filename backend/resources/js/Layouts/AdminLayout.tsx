@@ -74,12 +74,16 @@ export default function AdminLayout({ title, children }: AdminLayoutProps) {
             >
                 <div className="h-16 px-6 flex items-center justify-between border-b border-navy-800">
                     <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-smart-500 flex items-center justify-center font-bold text-navy-950">
-                            SC
+                        <div className="w-9 h-9 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
+                            <img
+                                src="/images/icon.png"
+                                alt="YaoYao Smart Charge"
+                                className="w-full h-full object-contain"
+                            />
                         </div>
                         <div>
-                            <div className="text-sm font-semibold tracking-tight">SmartCharge</div>
-                            <div className="text-[11px] text-slate-400">Tanzania Console</div>
+                            <div className="text-sm font-semibold tracking-tight">YaoYao Smart Charge</div>
+                            <div className="text-[11px] text-slate-400">Admin Console</div>
                         </div>
                     </div>
                     <button

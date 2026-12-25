@@ -4,7 +4,7 @@ class AppConfig {
   static const String _prefKey = 'sc_api_base_url';
   static const String _defaultApiBaseUrl = String.fromEnvironment(
     'API_BASE_URL',
-    defaultValue: 'http://192.168.1.145:8010/api/v1',
+    defaultValue: 'https://smartcharge.yaoyao.co.tz/api/v1',
   );
 
   static String? _overrideBaseUrl;

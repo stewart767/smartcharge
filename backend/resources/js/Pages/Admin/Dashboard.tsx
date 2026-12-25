@@ -80,7 +80,7 @@ export default function Dashboard({
             <div className="bg-gradient-to-r from-navy-900 to-navy-800 rounded-xl p-5 text-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
                 <div>
                     <div className="text-xs uppercase tracking-wider text-smart-400 font-semibold">
-                        SmartCharge Tanzania · EV Infrastructure & EWURA 2026 Compliance NOC
+                        YaoYao Smart Charge · EV Infrastructure & EWURA 2026 Compliance NOC
                     </div>
                     <div className="text-lg font-semibold mt-1">
                         Revenue Allocation: {revenueSplit.company}% Company / {revenueSplit.agent}% Agent · Network Uptime: {stats.network_uptime_pct}%
