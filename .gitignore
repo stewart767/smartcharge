@@ -1,0 +1,12 @@
+# Crash logs & temporary OS files
+hs_err_pid*.log
+.DS_Store
+Thumbs.db
+
+# Environment secrets
+.env
+*.env.local
+
+# Flutter build & tool caches
+mobile/.dart_tool/
+mobile/build/
