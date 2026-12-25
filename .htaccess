@@ -1,0 +1,20 @@
+Options -Indexes
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Preserve Authorization & X-XSRF-Token headers for Sanctum API and Inertia
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Block direct web access to sensitive files and directories
+    RewriteRule ^(\.git|\.env|\.cpanel\.yml|deploy|docs|mobile)(/|$) - [F,L,NC]
+    RewriteRule ^backend/(?!public(/|$)).* - [F,L,NC]
+
+    # Route all requests transparently to backend/public
+    RewriteCond %{REQUEST_URI} !^/backend/public/
+    RewriteRule ^(.*)$ backend/public/$1 [L]
+</IfModule>
