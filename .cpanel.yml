@@ -1,0 +1,20 @@
+---
+deployment:
+  tasks:
+    - export REPO_DIR=$(pwd)
+    - export BACKEND_DIR=$REPO_DIR/backend
+    - /bin/chmod -R 775 $BACKEND_DIR/storage $BACKEND_DIR/bootstrap/cache || true
+    - /bin/mkdir -p $BACKEND_DIR/storage/framework/sessions $BACKEND_DIR/storage/framework/views $BACKEND_DIR/storage/framework/cache/data $BACKEND_DIR/storage/logs
+    - |
+      if command -v composer >/dev/null 2>&1; then
+        cd $BACKEND_DIR && composer install --no-dev --optimize-autoloader --no-interaction
+      fi
+    - |
+      if [ -f "$BACKEND_DIR/.env" ]; then
+        PHP_BIN=$(command -v ea-php83 || command -v php83 || command -v php)
+        cd $BACKEND_DIR
+        $PHP_BIN artisan migrate --force
+        $PHP_BIN artisan config:cache
+        $PHP_BIN artisan route:cache
+        $PHP_BIN artisan view:cache
+      fi
